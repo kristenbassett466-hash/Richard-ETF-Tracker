@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Richard Lu · 汪汪队ETF跟踪器 | 国家队宽基 ETF 资金监控</title>
+  <meta name="description" content="Richard Lu 出品的 A 股宽基 ETF 资金异动与国家队托底监控看板：实时追踪 20 只核心宽基 ETF 成交额同时点放量倍数、宽基风格透视、尾盘半小时雷达与上交所/深交所官方每日份额资金流。" />
+  <meta name="author" content="Richard Lu" />
+  <!-- OpenGraph / 微信 / 飞书 / X 社交分享卡片 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Richard Lu · 汪汪队ETF跟踪器" />
+  <meta property="og:description" content="今日国家队上班了吗？实时监控 20 只核心宽基 ETF 放量倍数、宽基风格流向、尾盘异动与沪深交易所官方每日净申赎。" />
+  <meta property="og:image" content="./og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Richard Lu · 汪汪队ETF跟踪器" />
+  <meta name="twitter:description" content="A 股宽基 ETF 资金流入流出实时监控看板 · 沪深交易所官方份额口径" />
+  <meta name="twitter:image" content="./og-cover.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header with Personal Brand Identity -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-avatar" aria-hidden="true">RL</div>
+        <div class="brand">
+          <div class="brand-eyebrow">
+            <span class="author-pill">Richard Lu</span>
+            <span class="eyebrow-sep">·</span>
+            <span class="eyebrow-tag">公开市场投研看板</span>
+          </div>
+          <h1>Richard Lu · 汪汪队ETF跟踪器</h1>
+          <p class="subtitle">宽基 ETF 成交额异动、风格透视与沪深交易所官方份额资金流 · 判断今日国家队是否上班</p>
+        </div>
+      </div>
+      <div class="status-box">
+        <div class="status-row">
+          <span id="badge" class="badge">
+            <span class="dot"></span>
+            <span id="badgeText">加载中...</span>
+          </span>
+          <button id="btnShare" class="btn btn-outline" title="复制本页链接分享给朋友或微信群">
+            ↗ 分享看板
+          </button>
+          <button id="btnRebuild" class="btn btn-outline hidden" title="重新从上交所/深交所/腾讯/新浪同步最新基线与历史份额">
+            ↻ 同步基线与份额
+          </button>
+        </div>
+        <div id="stamp" class="stamp">正在读取基线快照...</div>
+        <div id="rebuildMsg" class="rebuild-msg hidden"></div>
+      </div>
+    </header>
+
+    <!-- Baseline alignment warning -->
+    <div id="alignAlert" class="align-alert hidden">
+      <div class="align-alert-text" id="alignAlertText"></div>
+      <button id="btnAlertRebuild" class="btn btn-warn hidden">立即同步最新基线</button>
+    </div>
+
+    <!-- Hero Verdict & 4 KPI Cards -->
+    <section id="verdict" class="card verdict-card">
+      <div class="verdict-top">
+        <div class="verdict-main">
+          <div id="vlabel" class="vlabel">今日监控研判</div>
+          <h2 id="vtitle" class="vtitle">正在计算信号...</h2>
+          <p id="vreason" class="vreason">正在加载核心宽基 ETF 成交额、同时点放量倍数与官方份额数据。</p>
+        </div>
+        <div class="vstamp">
+          <div id="vstampNum" class="vstamp-num num">--×</div>
+          <div id="vstampLabel" class="vstamp-label">较20日同时点</div>
+        </div>
+      </div>
+
+      <div class="mgrid">
+        <div class="metric">
+          <div class="mlabel">汪汪队合计成交额</div>
+          <div id="kpiAmount" class="mval num">--</div>
+          <div id="kpiAmountSub" class="msub">20日均额 --</div>
+        </div>
+        <div class="metric">
+          <div class="mlabel">同时点放大倍数</div>
+          <div id="kpiRatio" class="mval num">--×</div>
+          <div class="msub">阈值 1.8× 为强信号</div>
+          <div class="bar-track">
+            <div id="kpiRatioBar" class="bar-fill" style="width:0%"></div>
+            <div class="bar-thresh" title="1.8× 强信号阈值"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="mlabel">合计主动净买入 / 昨官方净申赎</div>
+          <div id="kpiNet" class="mval num">--</div>
+          <div id="kpiNetSub" class="msub">官方日度净申赎 --</div>
+        </div>
+        <div class="metric">
+          <div class="mlabel">核心池加权涨跌</div>
+          <div id="kpiPct" class="mval num">--%</div>
+          <div id="kpiPctSub" class="msub">规模加权 · 20只核心ETF</div>
+        </div>
+      </div>
+
+      <div class="verdict-foot">
+        <span>核心池基于 2025 年报中央汇金持仓标签（历史参考，非实时持仓）；盘中量价与交易所 T+1 份额相互印证。</span>
+        <div class="foot-right">
+          <span class="wm-tag">Richard Lu · 汪汪队ETF跟踪器</span>
+          <a href="#notes" class="link-note">完整口径与合规说明 ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upgrade A: Broad Index Style Breakdown -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3 class="section-title">宽基风格资金透视 · 托大盘还是救小盘？</h3>
+          <p class="section-sub">将 20 只核心 ETF 按 6 大宽基阵营聚合，点击任意阵营可联动筛选下方明细表</p>
+        </div>
+        <button id="btnClearStyle" class="btn btn-ghost hidden">清除宽基筛选</button>
+      </div>
+      <div id="styleGrid" class="style-grid"></div>
+    </section>
+
+    <!-- Dual Historical Charts -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="section-title" id="deltaChartTitle">汪汪队每日资金净流入估算</h3>
+            <p class="section-sub" id="deltaChartSub">口径：沪深交易所官方日度份额变动 × 收盘价 · 红正净申购，绿负净赎回</p>
+          </div>
+          <div class="chart-controls">
+            <div class="seg" id="unitToggle">
+              <button data-unit="flow" class="active">亿元</button>
+              <button data-unit="shares">亿份</button>
+            </div>
+            <div class="seg" id="deltaRange">
+              <button data-days="22">近1月</button>
+              <button data-days="60">近3月</button>
+              <button data-days="120">近6月</button>
+              <button data-days="250" class="active">近1年</button>
+            </div>
+          </div>
+        </div>
+        <div id="deltaSummary" class="chart-stat"></div>
+        <div class="svg-wrap" id="chartDelta"></div>
+        <div class="chart-wm">Source: SSE / SZSE · Curated by Richard Lu</div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="section-title">汪汪队加仓指数估算</h3>
+            <p class="section-sub">以所选区间起始日 20 只核心 ETF 官方总份额为基期 100</p>
+          </div>
+          <div class="chart-controls">
+            <div class="seg" id="indexRange">
+              <button data-days="22">近1月</button>
+              <button data-days="60">近3月</button>
+              <button data-days="120">近6月</button>
+              <button data-days="250" class="active">近1年</button>
+            </div>
+          </div>
+        </div>
+        <div id="indexSummary" class="chart-stat"></div>
+        <div class="svg-wrap" id="chartIndex"></div>
+        <div class="chart-wm">Richard Lu · 汪汪队ETF跟踪器</div>
+      </div>
+    </section>
+
+    <!-- Upgrade B: Intraday Pace & Tail-End Radar -->
+    <section class="intraday-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="section-title">盘中分时放量节奏（48 段 5 分钟累积成交额）</h3>
+            <p class="section-sub">橙红实线为当日核心池累积成交额，蓝灰虚线为近 20 日均线，阴影区为 14:30–15:00 尾盘护盘高发窗</p>
+          </div>
+          <div id="intradayLegend" class="mini-legend">
+            <span><i class="lg-dot lg-today"></i>当日累积</span>
+            <span><i class="lg-dot lg-base"></i>20日均线</span>
+          </div>
+        </div>
+        <div class="svg-wrap" id="chartIntraday"></div>
+      </div>
+
+      <div class="card radar-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="section-title">尾盘异动雷达（14:30–15:00）</h3>
+            <p class="section-sub">监测最后半小时成交额占比相对 20 日均值是否异常抬升</p>
+          </div>
+        </div>
+        <div id="tailOverview" class="tail-overview"></div>
+        <div id="tailList" class="tail-list"></div>
+      </div>
+    </section>
+
+    <!-- ETF Detail Table -->
+    <section class="card table-card">
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>排序
+            <select id="sort">
+              <option value="huijin">汇金历史持仓 → 规模优先</option>
+              <option value="amount">今日成交额</option>
+              <option value="ratio">同时点放量倍数</option>
+              <option value="tail">尾盘异动倍数</option>
+              <option value="net">主动净买入</option>
+              <option value="flow">官方日度净申赎(亿)</option>
+              <option value="mktcap">最新规模</option>
+            </select>
+          </label>
+          <label>范围
+            <select id="scope">
+              <option value="all">全部 (24只)</option>
+              <option value="core">仅汪汪队核心 (20只)</option>
+              <option value="watch">仅扩展观察 (4只)</option>
+            </select>
+          </label>
+          <label>宽基
+            <select id="styleFilter">
+              <option value="all">全部宽基</option>
+            </select>
+          </label>
+          <input id="q" type="search" placeholder="搜代码 / 名称 / 指数" />
+        </div>
+        <div class="ctrl-group ctrl-right">
+          <button id="refresh" class="btn btn-primary">立即刷新行情</button>
+          <label class="chk"><input id="auto" type="checkbox" checked /> 自动刷新(20s)</label>
+          <button id="btnExportCsv" class="btn btn-outline">导出 CSV</button>
+          <span id="meta" class="meta">等待行情连接...</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="etfTable">
+          <thead>
+            <tr>
+              <th>ETF</th>
+              <th>跟踪指数</th>
+              <th class="num">规模(亿)</th>
+              <th class="num">成交额(亿)</th>
+              <th class="num" id="thRatio">较20日同时点</th>
+              <th class="num" title="14:30-15:00 成交额占比 / 近20日均值">尾盘占比</th>
+              <th class="num" title="(外盘 - 内盘) / (外盘 + 内盘) × 成交额">主动净买入①</th>
+              <th class="num">涨跌</th>
+              <th class="num" title="最新份额与沪深交易所官方最新单日净申赎估算">份额 / 官方净申赎②</th>
+              <th>近30日成交额</th>
+              <th class="num">汇金持仓(25年报)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+          <tfoot id="tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Methodology & Compliance Notes -->
+    <footer id="notes" class="card notes-card">
+      <div class="notes-head">
+        <h3>完整口径、数据源与投研使用说明</h3>
+        <span class="signature-pill">Maintained by <strong>Richard Lu</strong></span>
+      </div>
+      <div class="notes-grid">
+        <div>
+          <h4>1. 数据源与更新机制</h4>
+          <ul>
+            <li><strong>盘中实时行情</strong>：直连腾讯公开行情（<code>qt.gtimg.cn</code>），交易时段每 20 秒自动刷新；</li>
+            <li><strong>日度精确成交额</strong>：腾讯新版日 K（<code>proxy.finance.qq.com</code>），严格取当前交易日之前近 20 日均额作基线；</li>
+            <li><strong>48 段分时曲线与尾盘占比</strong>：新浪 5 分钟 K 线（<code>quotes.sina.cn</code>），统计近 20 个完整交易日分时累积占比；</li>
+            <li><strong>权威官方 ETF 份额</strong>：直连<strong>上交所官网（SSE）</strong>与<strong>深交所官网（SZSE）</strong>每日官方清算份额，杜绝行情商份额停更失真。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>2. 核心指标与口径提示</h4>
+          <ul>
+            <li><strong>同时点放大倍数</strong>：盘中实时成交额 ÷（20 日均额 × 当前时点 20 日平均累积成交占比）；<code>≥1.8×</code> 判定强信号，<code>1.3×~1.8×</code> 为异动观察；</li>
+            <li><strong>① 主动净买入</strong>：按二级市场外盘/内盘差额比例乘以成交额推算，不含大宗交易，且受 ETF 做市商报价与申赎套利盘影响，建议与放量倍数、交易所份额交叉验证；</li>
+            <li><strong>② 官方净申赎估算</strong>：按交易所已披露的最新连续两个交易日官方份额差额 × 收盘价估算（交易所通常于 T 日晚间至 T+1 早间更新 T 日清算份额）；</li>
+            <li><strong>免责声明</strong>：本看板由 Richard Lu 基于公开市场数据整理维护，核心池依据 2025 年报公开持仓标签整理，所有量价异动均属客观统计推断，不构成任何投资建议。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright-bar">
+        <span>© 2026 <strong>Richard Lu · 汪汪队ETF跟踪器</strong></span>
+        <span>公开投研工具 · 欢迎直接转发链接或截图分享</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Global floating SVG tooltip & toast -->
+  <div id="tooltip" class="tooltip hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 静态快照基线（离线/纯静态托管零依赖兜底；本地服务模式下优先走 /api/snapshot） -->
+  <script src="./data/snapshot.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

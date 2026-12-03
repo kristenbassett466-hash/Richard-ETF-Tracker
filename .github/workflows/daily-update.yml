@@ -1,0 +1,36 @@
+name: Daily ETF Snapshot Update
+
+on:
+  schedule:
+    # 北京时间周一至周五 15:20（收盘复盘）与 20:15（交易所官方份额披露后）
+    - cron: "20 7 * * 1-5"
+    - cron: "15 12 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-etf-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest quotes, 5m profile & official exchange shares
+        run: python update_data.py
+
+      - name: Commit & push updated static snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/snapshot.js web/data/snapshot.json data/snapshot.json data/shares_cache.sqlite
+          git diff --cached --quiet || (git commit -m "chore: auto-update ETF snapshot ($(date -u +%Y-%m-%d))" && git push)
