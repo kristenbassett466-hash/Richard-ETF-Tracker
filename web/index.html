@@ -172,22 +172,26 @@
       <div class="card chart-card">
         <div class="chart-head">
           <div>
-            <h3 class="section-title">盘中分时放量节奏（48 段 5 分钟累积成交额）</h3>
-            <p class="section-sub">橙红实线为当日核心池累积成交额，蓝灰虚线为近 20 日均线，阴影区为 14:30–15:00 尾盘护盘高发窗</p>
+            <h3 class="section-title" id="intradayTitle">盘中分时放量节奏（48 段 5 分钟实时监控）</h3>
+            <p class="section-sub" id="intradaySub">实时直连 5 分钟 K 线 · 橙红曲线为当日累积，底部脉冲柱高亮单段放量扫货时点</p>
           </div>
-          <div id="intradayLegend" class="mini-legend">
-            <span><i class="lg-dot lg-today"></i>当日累积</span>
-            <span><i class="lg-dot lg-base"></i>20日均线</span>
+          <div class="chart-controls">
+            <div class="seg" id="intradayModeToggle">
+              <button data-mode="cum" class="active">累积+脉冲</button>
+              <button data-mode="pulse">单5m脉冲</button>
+            </div>
           </div>
         </div>
+        <div id="pulseRibbon" class="chart-stat"></div>
         <div class="svg-wrap" id="chartIntraday"></div>
+        <div class="chart-wm" id="intradayMeta">Live 5m Feed · Richard Lu · 汪汪队ETF跟踪器</div>
       </div>
 
       <div class="card radar-card">
         <div class="chart-head">
           <div>
-            <h3 class="section-title">尾盘异动雷达（14:30–15:00）</h3>
-            <p class="section-sub">监测最后半小时成交额占比相对 20 日均值是否异常抬升</p>
+            <h3 class="section-title" id="radarTitle">尾盘异动雷达（14:30–15:00）</h3>
+            <p class="section-sub" id="radarSub">盘中 14:30 前追踪单 5 分钟脉冲异动，14:30 后实时滚动监测尾盘放量占比</p>
           </div>
         </div>
         <div id="tailOverview" class="tail-overview"></div>

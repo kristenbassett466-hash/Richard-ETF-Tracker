@@ -5,7 +5,10 @@
 
   const STRONG_RATIO = 1.8;
   const MID_RATIO = 1.3;
+  const PULSE_STRONG = 1.8;
+  const PULSE_MID = 1.3;
   const AUTO_MS = 20000;
+  const AUTO_5M_MS = 60000;
 
   const state = {
     snapshot: null,
@@ -13,6 +16,11 @@
     liveMap: {},
     liveFetchedAt: "",
     liveConnected: false,
+    live5mDate: "",
+    live5mByCode: {}, // { code: { "09:35": amt_yi, ... } }
+    live5mStatus: "idle", // "idle" | "loading" | "ok" | "error"
+    live5mFetchedAt: "",
+    intradayMode: "cum", // "cum" (累积+脉冲) | "pulse" (单5m脉冲)
     deltaUnit: "flow", // "flow" (亿元) | "shares" (亿份)
     deltaDays: 250,
     indexDays: 250,
@@ -22,6 +30,7 @@
     query: "",
     autoRefresh: true,
     timerId: null,
+    timer5mId: null,
     rebuildPollId: null,
   };
 
@@ -82,9 +91,29 @@
     return Math.max(shape[lo] + (shape[hi] - shape[lo]) * frac, 0.01);
   }
 
-  // ---------- Merge Snapshot + Live Quotes ----------
+  // ---------- Merge Snapshot + Live Quotes + Live 5m Bars ----------
+  function getActiveLiveDate() {
+    if (!state.snapshot) return "";
+    const rtDates = Object.values(state.liveMap).map((x) => x.date).filter(Boolean);
+    return rtDates.length ? rtDates.sort().pop() : state.snapshot.trade_date || "";
+  }
+
+  function calendarDaysDiff(dateA, dateB) {
+    if (!dateA || !dateB) return 0;
+    const a = new Date(dateA + "T12:00:00");
+    const b = new Date(dateB + "T12:00:00");
+    if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
+    return Math.round((a.getTime() - b.getTime()) / 86400000);
+  }
+
   function getMergedItems() {
     if (!state.snapshot) return [];
+    const snapDate = state.snapshot.trade_date || "";
+    const activeDate = getActiveLiveDate();
+    const isNewDay = Boolean(activeDate && snapDate && activeDate > snapDate);
+    const slots = (state.snapshot.intraday_core && state.snapshot.intraday_core.slots) || [];
+    const hasLive5mToday = state.live5mStatus === "ok" && state.live5mDate === activeDate;
+
     return state.snapshot.items.map((item) => {
       const rt = state.liveMap[item.code];
       const price = rt && rt.price > 0 ? rt.price : item.price;
@@ -94,11 +123,77 @@
       const mktcap_yi = rt && rt.mktcap_yi > 0 ? rt.mktcap_yi : item.mktcap_yi;
       const shares_yi = rt && rt.shares_yi > 0 ? rt.shares_yi : item.shares_yi;
       const ts = (rt && rt.ts) || item.ts || "";
-      const date = (rt && rt.date) || item.date || state.snapshot.trade_date;
+      const date = (rt && rt.date) || item.date || snapDate;
 
       const prog = shapeRatioAtTime(item.shape, ts);
       const expected_yi = item.avg20_yi > 0 ? item.avg20_yi * prog : 0;
       const ratio = expected_yi > 0 ? amount_yi / expected_yi : 0;
+
+      // Live 5-minute bars & rolling tail-end calculation
+      let tail_ratio = isNewDay ? null : item.tail_ratio;
+      let tail_amt_yi = isNewDay ? null : item.tail_amt_yi;
+      let tail_amp = isNewDay ? null : item.tail_amp;
+      let peak_pulse_slot = null;
+      let peak_pulse_amt_yi = null;
+      let peak_pulse_amp = null;
+
+      const liveBars = hasLive5mToday ? state.live5mByCode[item.code] : null;
+      if (liveBars && slots.length === 48) {
+        const presentSlots = Object.keys(liveBars).filter((k) => slots.includes(k)).sort();
+        if (presentSlots.length > 0) {
+          const lastSlot = presentSlots[presentSlots.length - 1];
+          const lastIdx = slots.indexOf(lastSlot);
+
+          // Single 5-min peak pulse for this ETF today
+          let bestAmp = 0;
+          let bestSlot = null;
+          let bestAmt = 0;
+          for (const s of presentSlots) {
+            const idx = slots.indexOf(s);
+            if (idx < 0) continue;
+            const sAmt = liveBars[s] || 0;
+            const dShape = item.shape[idx] - (idx > 0 ? item.shape[idx - 1] : 0);
+            const sBase = item.avg20_yi * Math.max(dShape, 0.002);
+            if (sBase > 0.02 && sAmt > 0) {
+              const amp = sAmt / sBase;
+              if (amp > bestAmp) {
+                bestAmp = amp;
+                bestSlot = s;
+                bestAmt = sAmt;
+              }
+            }
+          }
+          if (bestSlot) {
+            peak_pulse_slot = bestSlot;
+            peak_pulse_amt_yi = Number(bestAmt.toFixed(3));
+            peak_pulse_amp = Number(bestAmp.toFixed(2));
+          }
+
+          // Rolling tail-end (14:35..15:00 -> indices 42..47)
+          if (lastIdx >= 42) {
+            let tAmt = 0;
+            for (let i = 42; i <= lastIdx; i++) {
+              tAmt += liveBars[slots[i]] || 0;
+            }
+            const barTotal = presentSlots.reduce((acc, s) => acc + (liveBars[s] || 0), 0);
+            const denomTot = Math.max(barTotal, amount_yi, 0.0001);
+            tail_amt_yi = Number(tAmt.toFixed(4));
+            tail_ratio = Number((tAmt / denomTot).toFixed(4));
+
+            // Time-aligned expected tail share up to lastIdx (equals tail_ratio_base at 15:00)
+            const baseTailSoFar = Math.max(item.shape[lastIdx] - item.shape[41], 0.001);
+            const baseCumSoFar = Math.max(item.shape[lastIdx], 0.01);
+            const expectedTailRatio = lastIdx >= 47 && item.tail_ratio_base > 0
+              ? item.tail_ratio_base
+              : baseTailSoFar / baseCumSoFar;
+            tail_amp = expectedTailRatio > 0 ? Number((tail_ratio / expectedTailRatio).toFixed(2)) : null;
+          } else {
+            tail_ratio = null;
+            tail_amt_yi = null;
+            tail_amp = null;
+          }
+        }
+      }
 
       return {
         ...item,
@@ -113,6 +208,12 @@
         prog,
         expected_yi,
         ratio,
+        tail_ratio,
+        tail_amt_yi,
+        tail_amp,
+        peak_pulse_slot,
+        peak_pulse_amt_yi,
+        peak_pulse_amp,
       };
     });
   }
@@ -138,6 +239,8 @@
     const latestTs = merged.map((x) => x.ts).filter(Boolean).sort().pop() || snap.generated_at;
     const liveDate = merged.map((x) => x.date).filter(Boolean).sort().pop() || snap.trade_date;
     const trading = isTradingTime(latestTs);
+    const dayGap = calendarDaysDiff(liveDate, snap.trade_date);
+    const has5m = state.live5mStatus === "ok" && state.live5mDate === liveDate;
 
     const badge = $("badge");
     badge.className = "badge " + (trading ? "live" : "");
@@ -148,8 +251,11 @@
       : "离线基线模式";
 
     $("stamp").textContent =
-      `基线交易日 ${snap.trade_date} ${weekdayCN(snap.trade_date)} · ` +
-      `官方份额至 ${snap.latest_official_share_date || "--"} · 生成于 ${snap.generated_at}`;
+      (dayGap > 0 && dayGap <= 4
+        ? `盘中实时 ${liveDate} ${weekdayCN(liveDate)} · 20日基线来自前交易日 ${snap.trade_date}`
+        : `基线交易日 ${snap.trade_date} ${weekdayCN(snap.trade_date)}`) +
+      ` · 官方份额至 ${snap.latest_official_share_date || "--"}` +
+      (has5m ? ` · 5m实时流已接入` : "");
 
     $("meta").textContent = state.liveConnected
       ? `实时时间 ${latestTs} · 已连接`
@@ -157,13 +263,13 @@
 
     $("thRatio").textContent = trading ? "同时点倍数" : "较20日均额";
 
-    // Check date alignment between live quote date and snapshot baseline date
+    // 智能跨日检测：正常次一交易日盘中（含周末间隔 <= 4 天）属正常盘中态，不误报黄色告警；仅滞后 >= 5 天才告警
     const alertBox = $("alignAlert");
-    if (state.liveConnected && liveDate && snap.trade_date && liveDate > snap.trade_date) {
+    if (state.liveConnected && dayGap >= 5) {
       alertBox.classList.remove("hidden");
       $("alignAlertText").textContent =
-        `检测到实时行情日期（${liveDate}）晚于本地基线日期（${snap.trade_date}），` +
-        `建议立即同步最新基线以更新 20 日均额、盘中分时曲线与交易所官方份额。`;
+        `检测到历史基线停留在 ${snap.trade_date}（已滞后于当前交易日 ${liveDate} 超过 ${dayGap} 天），` +
+        `20 日均额与官方份额需要同步更新。`;
     } else {
       alertBox.classList.add("hidden");
     }
@@ -528,32 +634,137 @@
     });
   }
 
-  // ---------- Upgrade B1: Intraday 48-Slot Cumulative Curve ----------
-  function renderIntradayChart(core) {
+  // ---------- Upgrade B1: Intraday 48-Slot Live Curve + 5m Pulse Bars ----------
+  function computeCoreIntradaySeries(core) {
     const ic = state.snapshot.intraday_core;
+    if (!ic || !ic.slots || !ic.avg20_cum_yi) return null;
+
+    const slots = ic.slots;
+    const baseCum = ic.avg20_cum_yi;
+    // 20日每5分钟基准成交额（亿元）
+    const baseSlot = baseCum.map((v, i) => Math.max(i === 0 ? v : v - baseCum[i - 1], 0.05));
+
+    const snapDate = state.snapshot.trade_date || "";
+    const activeDate = getActiveLiveDate();
+    const isNewDay = Boolean(activeDate && snapDate && activeDate > snapDate);
+    const hasLive5mToday = state.live5mStatus === "ok" && state.live5mDate === activeDate;
+
+    let todaySlot = new Array(slots.length).fill(null);
+    let todayCum = new Array(slots.length).fill(null);
+    let sourceLabel = "静态快照分时";
+
+    if (hasLive5mToday) {
+      let maxIdx = -1;
+      for (const x of core) {
+        const bmap = state.live5mByCode[x.code];
+        if (!bmap) continue;
+        for (let i = 0; i < slots.length; i++) {
+          if (bmap[slots[i]] != null) {
+            todaySlot[i] = (todaySlot[i] || 0) + bmap[slots[i]];
+            if (i > maxIdx) maxIdx = i;
+          }
+        }
+      }
+      if (maxIdx >= 0) {
+        let acc = 0;
+        for (let i = 0; i <= maxIdx; i++) {
+          const sv = todaySlot[i] || 0;
+          todaySlot[i] = Number(sv.toFixed(2));
+          acc += sv;
+          todayCum[i] = Number(acc.toFixed(2));
+        }
+        // 若腾讯实时总额高于已完成5m K线合计，说明当前正在进行的5分钟K线尚未闭合，实时补齐到最新一刻
+        const liveTot = core.reduce((s, x) => s + x.amount_yi, 0);
+        if (liveTot > acc + 0.5 && maxIdx < slots.length - 1) {
+          const latestTs = core.map((x) => x.ts).filter(Boolean).sort().pop() || "";
+          const mins = parseMinutes(latestTs);
+          if (mins != null && mins < 15 * 60 + 2) {
+            const nextIdx = Math.min(maxIdx + 1, slots.length - 1);
+            todaySlot[nextIdx] = Number((liveTot - acc).toFixed(2));
+            todayCum[nextIdx] = Number(liveTot.toFixed(2));
+          }
+        } else if (liveTot > acc * 0.98 && maxIdx === slots.length - 1) {
+          todayCum[maxIdx] = Number(liveTot.toFixed(2));
+        }
+        sourceLabel = `实时5分钟K线（${activeDate} · 更新 ${state.live5mFetchedAt || "--"}）`;
+      }
+    } else if (!isNewDay && Array.isArray(ic.today_cum_yi)) {
+      // 同日收盘后或等待 5m JSONP 首次返回时，先用当日快照平滑渲染
+      todayCum = [...ic.today_cum_yi];
+      let prev = 0;
+      for (let i = 0; i < slots.length; i++) {
+        if (todayCum[i] != null) {
+          todaySlot[i] = Number(Math.max(todayCum[i] - prev, 0).toFixed(2));
+          prev = todayCum[i];
+        }
+      }
+      const liveTot = core.reduce((s, x) => s + x.amount_yi, 0);
+      const lastNonNull = todayCum.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
+      if (lastNonNull != null && liveTot > (todayCum[lastNonNull] || 0) * 0.98) {
+        todayCum[lastNonNull] = Number(liveTot.toFixed(2));
+      }
+      sourceLabel = state.live5mStatus === "loading" ? "正在拉取实时5分钟K线..." : `当日基线分时（${snapDate}）`;
+    } else {
+      // 新交易日尚未返回 5m 柱时，绝不误画昨日曲线
+      sourceLabel = state.live5mStatus === "loading"
+        ? `正在拉取 ${activeDate} 实时5分钟K线...`
+        : `${activeDate} 分时数据等待首个5分钟K线生成`;
+    }
+
+    const slotAmp = todaySlot.map((v, i) => (v != null && baseSlot[i] > 0 ? Number((v / baseSlot[i]).toFixed(2)) : null));
+    return { slots, baseCum, baseSlot, todayCum, todaySlot, slotAmp, sourceLabel, activeDate, hasLive5mToday };
+  }
+
+  function renderIntradayChart(core) {
     const wrap = $("chartIntraday");
-    if (!ic || !ic.slots || !ic.avg20_cum_yi) {
+    const ribbon = $("pulseRibbon");
+    const s = computeCoreIntradaySeries(core);
+    if (!s) {
       wrap.innerHTML = '<div class="muted" style="padding:40px;text-align:center;">暂无分时曲线数据</div>';
       return;
     }
 
-    const slots = ic.slots;
-    const base = ic.avg20_cum_yi;
-    // Clone today curve and append live latest total if newer/closed
-    const today = [...ic.today_cum_yi];
-    const liveTot = core.reduce((s, x) => s + x.amount_yi, 0);
-    const lastNonNull = today.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
-    if (lastNonNull != null && liveTot > (today[lastNonNull] || 0) * 0.98) {
-      today[lastNonNull] = Number(liveTot.toFixed(2));
+    const { slots, baseCum, baseSlot, todayCum, todaySlot, slotAmp, sourceLabel, hasLive5mToday } = s;
+    const isPulseMode = state.intradayMode === "pulse";
+
+    $("intradayTitle").textContent = isPulseMode
+      ? "盘中单 5 分钟脉冲放量（48 段实时监控）"
+      : "盘中分时放量节奏（48 段 5 分钟实时监控）";
+    $("intradaySub").textContent = isPulseMode
+      ? "每根柱子代表该 5 分钟内 20 只核心 ETF 合计成交额，虚线为近 20 日同时段均值，红柱 ≥1.8× 强脉冲"
+      : "橙红曲线为当日核心池累积成交额，虚线为近 20 日均线，底部红/橙柱高亮单 5 分钟放量扫货时点";
+
+    // Top pulse summary ribbon
+    const surgeList = [];
+    for (let i = 0; i < slots.length; i++) {
+      if (todaySlot[i] != null && slotAmp[i] != null) {
+        surgeList.push({ slot: slots[i], amt: todaySlot[i], base: baseSlot[i], amp: slotAmp[i] });
+      }
+    }
+    const strongSurges = surgeList.filter((x) => x.amp >= PULSE_STRONG && x.amt >= 5).sort((a, b) => b.amp - a.amp);
+    const peak = [...surgeList].sort((a, b) => b.amp - a.amp)[0];
+    const latestPoint = surgeList[surgeList.length - 1];
+
+    let pulseBadge = "";
+    if (strongSurges.length > 0) {
+      const top2 = strongSurges.slice(0, 2).map((x) => `${x.slot} (${fmt(x.amt, 1)}亿·${fmt(x.amp, 2)}×)`).join(" / ");
+      pulseBadge = `<span class="pulse-chip">⚡ 强脉冲 ${strongSurges.length} 次：${top2}</span>`;
+    } else if (peak) {
+      pulseBadge = `<span class="pulse-chip calm">最高单5m脉冲：${peak.slot} · ${fmt(peak.amt, 1)}亿 (${fmt(peak.amp, 2)}×)</span>`;
+    } else {
+      pulseBadge = `<span class="pulse-chip calm">等待盘中首个5分钟柱</span>`;
     }
 
-    const validToday = today.filter((v) => v != null);
-    const yMax = niceCeil(Math.max(...base, ...(validToday.length ? validToday : [10])) * 1.06);
+    ribbon.innerHTML =
+      `<span>${hasLive5mToday ? '<i class="live-5m-dot"></i>' : ""}${sourceLabel}${latestPoint ? ` · 最新柱 <b>${latestPoint.slot}</b>` : ""}</span>` +
+      pulseBadge;
 
-    const W = 680, H = 224, ml = 50, mr = 16, mt = 14, mb = 28;
+    $("intradayMeta").textContent = `${hasLive5mToday ? "Sina Live 5m" : "Snapshot 5m"} · Richard Lu · 汪汪队ETF跟踪器`;
+
+    const W = 680, H = 234, ml = 50, mr = 16, mt = 14, mb = 28;
     const pw = W - ml - mr, ph = H - mt - mb;
     const xToPx = (i) => ml + (i / (slots.length - 1)) * pw;
-    const yToPx = (v) => mt + ((yMax - v) / yMax) * ph;
+    const step = pw / slots.length;
 
     // Tail-end highlight zone: 14:30 (slot 41) to 15:00 (slot 47)
     const tailX1 = xToPx(41);
@@ -561,27 +772,77 @@
     let svg = `<rect x="${tailX1.toFixed(1)}" y="${mt}" width="${(tailX2 - tailX1).toFixed(1)}" height="${ph}" fill="rgba(255,71,19,0.06)"/>`;
     svg += `<text x="${((tailX1 + tailX2) / 2).toFixed(1)}" y="${mt + 12}" text-anchor="middle" font-size="9.5" fill="#ff4713" font-weight="600">尾盘30m</text>`;
 
-    for (let k = 0; k <= 4; k++) {
-      const v = (yMax * (4 - k)) / 4;
-      const y = yToPx(v);
-      svg += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W - mr}" y2="${y.toFixed(1)}" stroke="#eef1f5" stroke-dasharray="3,3"/>`;
-      svg += `<text x="${ml - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8d95a5">${Math.round(v)}亿</text>`;
-    }
+    let yToPx;
+    const validTodayCum = todayCum.filter((v) => v != null);
+    const validTodaySlot = todaySlot.filter((v) => v != null);
+    const lastNonNull = todayCum.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
 
-    // 20-day baseline dashed curve
-    const basePts = base.map((v, i) => `${xToPx(i).toFixed(1)},${yToPx(v).toFixed(1)}`).join(" ");
-    svg += `<polyline points="${basePts}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>`;
+    if (!isPulseMode) {
+      const yMax = niceCeil(Math.max(...baseCum, ...(validTodayCum.length ? validTodayCum : [10])) * 1.06);
+      yToPx = (v) => mt + ((yMax - v) / yMax) * ph;
 
-    // Today solid curve
-    const todayPtsArr = [];
-    today.forEach((v, i) => {
-      if (v != null) todayPtsArr.push(`${xToPx(i).toFixed(1)},${yToPx(v).toFixed(1)}`);
-    });
-    if (todayPtsArr.length > 1) {
-      const lastIdx = lastNonNull;
-      const area = `${ml},${(mt + ph).toFixed(1)} ${todayPtsArr.join(" ")} ${xToPx(lastIdx).toFixed(1)},${(mt + ph).toFixed(1)}`;
-      svg += `<polygon points="${area}" fill="rgba(255,71,19,0.10)"/>`;
-      svg += `<polyline points="${todayPtsArr.join(" ")}" fill="none" stroke="#ff4713" stroke-width="2.4" stroke-linejoin="round"/>`;
+      for (let k = 0; k <= 4; k++) {
+        const v = (yMax * (4 - k)) / 4;
+        const y = yToPx(v);
+        svg += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W - mr}" y2="${y.toFixed(1)}" stroke="#eef1f5" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${ml - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8d95a5">${Math.round(v)}亿</text>`;
+      }
+
+      // Subtle 5m pulse bars along the bottom 30% of the chart
+      const maxSlotVal = Math.max(...baseSlot, ...(validTodaySlot.length ? validTodaySlot : [5]), 1);
+      const barMaxH = ph * 0.30;
+      const bw = Math.max(4, step * 0.56);
+      for (let i = 0; i < slots.length; i++) {
+        const sv = todaySlot[i];
+        if (sv == null) continue;
+        const bh = Math.max((sv / maxSlotVal) * barMaxH, 1.5);
+        const amp = slotAmp[i] || 0;
+        const fill = amp >= PULSE_STRONG ? "#ff4713" : amp >= PULSE_MID ? "#f59e0b" : "#cbd5e1";
+        const op = amp >= PULSE_STRONG ? "0.72" : amp >= PULSE_MID ? "0.55" : "0.42";
+        svg += `<rect x="${(xToPx(i) - bw / 2).toFixed(1)}" y="${(mt + ph - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.2" fill="${fill}" opacity="${op}"/>`;
+      }
+
+      // 20-day baseline dashed curve
+      const basePts = baseCum.map((v, i) => `${xToPx(i).toFixed(1)},${yToPx(v).toFixed(1)}`).join(" ");
+      svg += `<polyline points="${basePts}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>`;
+
+      // Today solid curve
+      const todayPtsArr = [];
+      todayCum.forEach((v, i) => {
+        if (v != null) todayPtsArr.push(`${xToPx(i).toFixed(1)},${yToPx(v).toFixed(1)}`);
+      });
+      if (todayPtsArr.length > 1) {
+        const area = `${ml},${(mt + ph).toFixed(1)} ${todayPtsArr.join(" ")} ${xToPx(lastNonNull).toFixed(1)},${(mt + ph).toFixed(1)}`;
+        svg += `<polygon points="${area}" fill="rgba(255,71,19,0.08)"/>`;
+        svg += `<polyline points="${todayPtsArr.join(" ")}" fill="none" stroke="#ff4713" stroke-width="2.4" stroke-linejoin="round"/>`;
+      } else if (todayPtsArr.length === 1) {
+        svg += `<circle cx="${xToPx(lastNonNull).toFixed(1)}" cy="${yToPx(todayCum[lastNonNull]).toFixed(1)}" r="4" fill="#ff4713"/>`;
+      }
+    } else {
+      // Pure 5-minute pulse bar chart
+      const yMax = niceCeil(Math.max(...baseSlot, ...(validTodaySlot.length ? validTodaySlot : [5])) * 1.12);
+      yToPx = (v) => mt + ((yMax - v) / yMax) * ph;
+
+      for (let k = 0; k <= 4; k++) {
+        const v = (yMax * (4 - k)) / 4;
+        const y = yToPx(v);
+        svg += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W - mr}" y2="${y.toFixed(1)}" stroke="#eef1f5" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${ml - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8d95a5">${v >= 10 ? Math.round(v) : v.toFixed(1)}亿</text>`;
+      }
+
+      const bw = Math.max(5, step * 0.62);
+      for (let i = 0; i < slots.length; i++) {
+        const sv = todaySlot[i];
+        if (sv == null) continue;
+        const y = yToPx(sv);
+        const bh = Math.max(mt + ph - y, 1.5);
+        const amp = slotAmp[i] || 0;
+        const fill = amp >= PULSE_STRONG ? "#ff4713" : amp >= PULSE_MID ? "#f59e0b" : "#94a3b8";
+        svg += `<rect x="${(xToPx(i) - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${fill}" opacity="0.88"/>`;
+      }
+
+      const basePts = baseSlot.map((v, i) => `${xToPx(i).toFixed(1)},${yToPx(v).toFixed(1)}`).join(" ");
+      svg += `<polyline points="${basePts}" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="4,3"/>`;
     }
 
     // Key time ticks (edge-anchored to prevent clipping)
@@ -591,7 +852,6 @@
       svg += `<text x="${xToPx(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="#8d95a5">${slots[i]}</text>`;
     });
 
-    const step = pw / slots.length;
     let hits = "";
     slots.forEach((_, i) => {
       hits += `<rect class="intra-hit" data-idx="${i}" x="${(xToPx(i) - step / 2).toFixed(1)}" y="${mt}" width="${Math.max(step, 4).toFixed(1)}" height="${ph}" fill="transparent"/>`;
@@ -603,21 +863,28 @@
     wrap.querySelectorAll(".intra-hit").forEach((el) => {
       el.addEventListener("mousemove", (evt) => {
         const i = Number(el.dataset.idx);
-        const b = base[i];
-        const t = today[i];
-        if (t != null) {
+        const bc = baseCum[i];
+        const tc = todayCum[i];
+        const bs = baseSlot[i];
+        const tsVal = todaySlot[i];
+        const amp = slotAmp[i];
+        const activeVal = isPulseMode ? tsVal : tc;
+        if (activeVal != null) {
           dot.setAttribute("cx", xToPx(i).toFixed(1));
-          dot.setAttribute("cy", yToPx(t).toFixed(1));
+          dot.setAttribute("cy", yToPx(activeVal).toFixed(1));
         } else {
           dot.setAttribute("cx", "-10");
         }
-        const r = t != null && b > 0 ? t / b : null;
+        const cumRatio = tc != null && bc > 0 ? tc / bc : null;
         showTooltip(
           evt,
           `<div class="tt-date">交易时点 ${slots[i]}</div>` +
-            `<div>当日累积成交额：<b>${t != null ? fmt(t, 1) + " 亿" : "未到此交易时点"}</b></div>` +
-            `<div>近20日同时点均值：<b>${fmt(b, 1)} 亿</b></div>` +
-            (r != null ? `<div>同时点放大倍数：<b style="color:${r >= 1.8 ? "#ff8566" : "#fff"}">${fmt(r, 2)}×</b></div>` : "")
+            `<div>单5分钟成交额：<b>${tsVal != null ? fmt(tsVal, 2) + " 亿" : "未到此交易时点"}</b>` +
+            (amp != null ? `（均值 ${fmt(bs, 2)} 亿 · <b style="color:${amp >= PULSE_STRONG ? "#ff8566" : "#fff"}">${fmt(amp, 2)}×</b>）` : "") +
+            `</div>` +
+            `<div>当日累积成交额：<b>${tc != null ? fmt(tc, 1) + " 亿" : "--"}</b>（均值 ${fmt(bc, 1)} 亿` +
+            (cumRatio != null ? ` · <b style="color:${cumRatio >= STRONG_RATIO ? "#ff8566" : "#fff"}">${fmt(cumRatio, 2)}×</b>` : "") +
+            `）</div>`
         );
       });
       el.addEventListener("mouseleave", () => {
@@ -627,47 +894,105 @@
     });
   }
 
-  // ---------- Upgrade B2: Tail-End Radar ----------
+  // ---------- Upgrade B2: Context-Aware Tail-End / Live 5m Pulse Radar ----------
   function renderTailRadar(core) {
-    const valid = core.filter((x) => x.tail_ratio != null && x.tail_ratio_base > 0);
+    const validTail = core.filter((x) => x.tail_ratio != null && x.tail_ratio_base > 0);
     const totAmt = core.reduce((s, x) => s + x.amount_yi, 0);
     const totAvg = core.reduce((s, x) => s + x.avg20_yi, 0);
-    const totTailAmt = valid.reduce((s, x) => s + (x.tail_amt_yi || 0), 0);
-    const coreTailPct = totAmt > 0 && valid.length > 0 ? (totTailAmt / totAmt) * 100 : null;
-    const baseTailPct =
-      totAvg > 0 ? (core.reduce((s, x) => s + x.tail_ratio_base * x.avg20_yi, 0) / totAvg) * 100 : 14.5;
-    const aggAmp = coreTailPct != null && baseTailPct > 0 ? coreTailPct / baseTailPct : null;
 
-    $("tailOverview").innerHTML = `
-      <div class="tail-box">
-        <div class="tl">核心池尾盘占比（14:30-15:00）</div>
-        <div class="tv num ${aggAmp && aggAmp >= 1.5 ? "up" : ""}">${coreTailPct != null ? fmt(coreTailPct, 1) + "%" : "待收盘"}</div>
-        <div class="ts">近20日均值 ${fmt(baseTailPct, 1)}% · 尾盘额 ${totTailAmt > 0 ? fmt(totTailAmt, 1) + "亿" : "--"}</div>
-      </div>
-      <div class="tail-box">
-        <div class="tl">尾盘集中度放大倍数</div>
-        <div class="tv num ${aggAmp && aggAmp >= 1.5 ? "up" : ""}">${aggAmp != null ? fmt(aggAmp, 2) + "×" : "--"}</div>
-        <div class="ts">${aggAmp != null ? (aggAmp >= 1.5 ? "尾盘显著放量扫货特征" : "尾盘节奏正常") : "盘中15:00后生成完整统计"}</div>
-      </div>
-    `;
+    // Case 1: Tail-end window active (>= 14:35) or post-close with tail stats
+    if (validTail.length > 0) {
+      const latestTs = core.map((x) => x.ts).filter(Boolean).sort().pop() || "";
+      const inLiveTail = isTradingTime(latestTs) && (parseMinutes(latestTs) || 0) >= 14 * 60 + 30;
+      $("radarTitle").textContent = inLiveTail
+        ? "尾盘异动雷达（14:30–15:00 实时滚动）"
+        : "尾盘异动雷达（14:30–15:00）";
+      $("radarSub").textContent = inLiveTail
+        ? "已进入尾盘窗口，按实时已过分钟对齐近 20 日同时段均值滚动监测"
+        : "监测最后半小时成交额占比相对近 20 日均值是否异常抬升";
 
-    const ranked = [...valid].sort((a, b) => (b.tail_amp || 0) - (a.tail_amp || 0)).slice(0, 5);
-    if (!ranked.length) {
-      $("tailList").innerHTML = '<div class="muted" style="font-size:12px;padding:12px 0;">盘中尚未进入收盘统计窗，15:00 后点击「同步基线与份额」即可更新当日完整尾盘排行。</div>';
+      const totTailAmt = validTail.reduce((s, x) => s + (x.tail_amt_yi || 0), 0);
+      const coreTailPct = totAmt > 0 ? (totTailAmt / totAmt) * 100 : null;
+      // Time-aligned core tail baseline
+      const weightedAmp =
+        totTailAmt > 0
+          ? validTail.reduce((s, x) => s + (x.tail_amp || 0) * (x.tail_amt_yi || 0), 0) / totTailAmt
+          : null;
+      const baseTailPct =
+        totAvg > 0 ? (core.reduce((s, x) => s + x.tail_ratio_base * x.avg20_yi, 0) / totAvg) * 100 : 14.5;
+
+      $("tailOverview").innerHTML = `
+        <div class="tail-box">
+          <div class="tl">核心池尾盘占比（14:30-15:00）</div>
+          <div class="tv num ${weightedAmp && weightedAmp >= 1.5 ? "up" : ""}">${coreTailPct != null ? fmt(coreTailPct, 1) + "%" : "--"}</div>
+          <div class="ts">近20日全尾盘均值 ${fmt(baseTailPct, 1)}% · 尾盘额 ${fmt(totTailAmt, 1)}亿</div>
+        </div>
+        <div class="tail-box">
+          <div class="tl">尾盘集中度放大倍数</div>
+          <div class="tv num ${weightedAmp && weightedAmp >= 1.5 ? "up" : ""}">${weightedAmp != null ? fmt(weightedAmp, 2) + "×" : "--"}</div>
+          <div class="ts">${weightedAmp != null ? (weightedAmp >= 1.5 ? "尾盘显著放量扫货特征" : "尾盘节奏正常") : "--"}</div>
+        </div>
+      `;
+
+      const ranked = [...validTail].sort((a, b) => (b.tail_amp || 0) - (a.tail_amp || 0)).slice(0, 5);
+      $("tailList").innerHTML = ranked
+        .map((x) => {
+          const amp = x.tail_amp || 0;
+          const lv = amp >= 1.5 ? "hot" : amp >= 1.2 ? "mid" : "";
+          return `
+            <div class="tail-item">
+              <div>
+                <span class="tail-name">${x.name}</span>
+                <span class="tail-code num">${x.code}</span>
+              </div>
+              <div class="num muted">${fmt(x.tail_ratio * 100, 1)}% <span style="font-size:10px">(均${fmt(x.tail_ratio_base * 100, 1)}%)</span></div>
+              <span class="pill-ratio num ${lv}">${fmt(amp, 2)}×</span>
+            </div>
+          `;
+        })
+        .join("");
       return;
     }
 
-    $("tailList").innerHTML = ranked
+    // Case 2: Live intraday BEFORE 14:30 — switch smoothly to Live 5m Pulse Radar!
+    $("radarTitle").textContent = "盘中脉冲异动雷达（14:30 后切尾盘）";
+    $("radarSub").textContent = "尚未进入 14:30 尾盘窗口，自动切换监测各宽基 ETF 今日最强单 5 分钟脉冲";
+
+    const pulseItems = core.filter((x) => x.peak_pulse_amp != null && x.peak_pulse_amt_yi > 0);
+    const rankedPulse = [...pulseItems].sort((a, b) => (b.peak_pulse_amp || 0) - (a.peak_pulse_amp || 0)).slice(0, 5);
+    const strongCnt = pulseItems.filter((x) => (x.peak_pulse_amp || 0) >= PULSE_STRONG).length;
+    const topOne = rankedPulse[0];
+
+    $("tailOverview").innerHTML = `
+      <div class="tail-box">
+        <div class="tl">今日触发 ≥1.8× 单5m脉冲标的</div>
+        <div class="tv num ${strongCnt > 0 ? "up" : ""}">${strongCnt} <small style="font-size:12px;font-weight:500">/ 20 只</small></div>
+        <div class="ts">基于新浪实时 5 分钟 K 线滚动监测</div>
+      </div>
+      <div class="tail-box">
+        <div class="tl">最强单 5 分钟放量标的</div>
+        <div class="tv num ${topOne && topOne.peak_pulse_amp >= PULSE_STRONG ? "up" : ""}">${topOne ? fmt(topOne.peak_pulse_amp, 2) + "×" : "--"}</div>
+        <div class="ts">${topOne ? `${topOne.name} @ ${topOne.peak_pulse_slot} (${fmt(topOne.peak_pulse_amt_yi, 2)}亿)` : "等待首个 5 分钟 K 线"}</div>
+      </div>
+    `;
+
+    if (!rankedPulse.length) {
+      $("tailList").innerHTML =
+        '<div class="muted" style="font-size:12px;padding:12px 0;">正在拉取盘中实时 5 分钟 K 线，14:30 后将自动切换为尾盘集中度实时监控。</div>';
+      return;
+    }
+
+    $("tailList").innerHTML = rankedPulse
       .map((x) => {
-        const amp = x.tail_amp || 0;
-        const lv = amp >= 1.5 ? "hot" : amp >= 1.2 ? "mid" : "";
+        const amp = x.peak_pulse_amp || 0;
+        const lv = amp >= PULSE_STRONG ? "hot" : amp >= PULSE_MID ? "mid" : "";
         return `
           <div class="tail-item">
             <div>
               <span class="tail-name">${x.name}</span>
               <span class="tail-code num">${x.code}</span>
             </div>
-            <div class="num muted">${fmt(x.tail_ratio * 100, 1)}% <span style="font-size:10px">(均${fmt(x.tail_ratio_base * 100, 1)}%)</span></div>
+            <div class="num muted">${x.peak_pulse_slot} · ${fmt(x.peak_pulse_amt_yi, 2)}亿</div>
             <span class="pill-ratio num ${lv}">${fmt(amp, 2)}×</span>
           </div>
         `;
@@ -1075,10 +1400,123 @@
     URL.revokeObjectURL(url);
   }
 
+  // ---------- Browser JSONP Live 5-Minute Bars (Sina, Zero-Backend Intraday) ----------
+  let live5mRunning = false;
+
+  function fetchSina5mSingle(tcode, targetDate) {
+    return new Promise((resolve) => {
+      const varName = `__etf5m_${tcode}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      const script = document.createElement("script");
+      script.async = true;
+      script.referrerPolicy = "no-referrer";
+      script.src =
+        `https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20${varName}=/` +
+        `CN_MarketDataService.getKLineData?symbol=${tcode}&scale=5&ma=no&datalen=52&_=${Date.now()}`;
+
+      const cleanup = () => {
+        script.remove();
+        try {
+          delete window[varName];
+        } catch {
+          window[varName] = undefined;
+        }
+      };
+
+      const timer = setTimeout(() => {
+        cleanup();
+        resolve(null);
+      }, 8000);
+
+      script.onload = () => {
+        clearTimeout(timer);
+        const raw = window[varName];
+        cleanup();
+        if (!Array.isArray(raw)) return resolve(null);
+        const bySlot = {};
+        for (const b of raw) {
+          const dayTs = String(b.day || "");
+          if (dayTs.length < 16 || dayTs.slice(0, 10) !== targetDate) continue;
+          const slot = dayTs.slice(11, 16);
+          let amtRaw = parseFloat(b.amount) || 0;
+          if (amtRaw <= 0) {
+            amtRaw = (parseFloat(b.volume) || 0) * (parseFloat(b.close) || 0);
+          }
+          bySlot[slot] = amtRaw / 1e8;
+        }
+        resolve(bySlot);
+      };
+
+      script.onerror = () => {
+        clearTimeout(timer);
+        cleanup();
+        resolve(null);
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  async function refreshLive5m(force = false) {
+    if (!state.snapshot || live5mRunning) return;
+    const targetDate = getActiveLiveDate();
+    if (!targetDate) return;
+
+    // 非盘中且已经拿过当日完整5分钟数据时，除非用户点强制刷新，不重复打扰新浪
+    const merged = getMergedItems();
+    const latestTs = merged.map((x) => x.ts).filter(Boolean).sort().pop() || "";
+    const trading = isTradingTime(latestTs);
+    if (!force && !trading && state.live5mStatus === "ok" && state.live5mDate === targetDate) {
+      return;
+    }
+
+    live5mRunning = true;
+    if (state.live5mStatus !== "ok" || state.live5mDate !== targetDate) {
+      state.live5mStatus = "loading";
+      renderAll();
+    }
+
+    try {
+      const items = state.snapshot.items || [];
+      const nextMap = {};
+      let hitCount = 0;
+      const batchSize = 6;
+      for (let i = 0; i < items.length; i += batchSize) {
+        const chunk = items.slice(i, i + batchSize);
+        const resList = await Promise.all(
+          chunk.map((it) => fetchSina5mSingle(it.tcode || `${it.exchange}${it.code}`, targetDate))
+        );
+        chunk.forEach((it, idx) => {
+          const m = resList[idx];
+          if (m && Object.keys(m).length > 0) {
+            nextMap[it.code] = m;
+            hitCount++;
+          }
+        });
+      }
+
+      if (hitCount > 0) {
+        state.live5mDate = targetDate;
+        state.live5mByCode = nextMap;
+        state.live5mStatus = "ok";
+        state.live5mFetchedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      } else if (state.live5mDate !== targetDate) {
+        state.live5mStatus = "idle";
+      }
+      renderAll();
+    } catch {
+      if (state.live5mDate !== targetDate) state.live5mStatus = "error";
+      renderAll();
+    } finally {
+      live5mRunning = false;
+    }
+  }
+
   function resetAutoTimer() {
     if (state.timerId) clearInterval(state.timerId);
+    if (state.timer5mId) clearInterval(state.timer5mId);
     if (state.autoRefresh) {
       state.timerId = setInterval(() => refreshLive(false), AUTO_MS);
+      state.timer5mId = setInterval(() => refreshLive5m(false), AUTO_5M_MS);
     }
   }
 
@@ -1105,6 +1543,13 @@
       renderIndexChart();
     });
 
+    $("intradayModeToggle").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      state.intradayMode = e.target.dataset.mode;
+      $("intradayModeToggle").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === e.target));
+      renderIntradayChart(getMergedItems().filter((x) => x.group === "core"));
+    });
+
     $("sort").addEventListener("change", (e) => { state.sortBy = e.target.value; renderAll(); });
     $("scope").addEventListener("change", (e) => { state.scope = e.target.value; renderAll(); });
     $("styleFilter").addEventListener("change", (e) => { state.styleFilter = e.target.value; renderAll(); });
@@ -1116,7 +1561,10 @@
       renderAll();
     });
 
-    $("refresh").addEventListener("click", () => refreshLive(true));
+    $("refresh").addEventListener("click", () => {
+      refreshLive(true);
+      refreshLive5m(true);
+    });
     $("auto").addEventListener("change", (e) => {
       state.autoRefresh = e.target.checked;
       resetAutoTimer();
@@ -1133,6 +1581,7 @@
     try {
       await loadSnapshot();
       await refreshLive(true);
+      refreshLive5m(true);
       resetAutoTimer();
     } catch (e) {
       $("vtitle").textContent = "首次启动：尚无基线数据";
