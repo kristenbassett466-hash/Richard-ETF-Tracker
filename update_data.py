@@ -35,6 +35,7 @@ from config import (
     STATIC_SNAPSHOT_JSON,
     STYLE_GROUPS,
 )
+from policy_tracker import build_policy_payload
 
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -684,6 +685,10 @@ def build_snapshot(progress_cb=None) -> dict[str, Any]:
         ],
     }
 
+    if progress_cb:
+        progress_cb("正在同步中央重大会议与政策催化复盘数据...")
+    policy_payload = build_policy_payload(shares_history, latest_trade_date)
+
     snapshot = {
         "generated_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "elapsed_sec": round(time.time() - t0, 2),
@@ -695,10 +700,12 @@ def build_snapshot(progress_cb=None) -> dict[str, Any]:
             "daily_kline": "腾讯新版日 K (proxy.finance.qq.com)",
             "intraday_5m": "新浪 5 分钟 K 线 (quotes.sina.cn)",
             "official_shares": "上交所官网 (SSE) & 深交所官网 (SZSE) 官方日度 ETF 份额",
+            "policy_events": "中国政府网 (gov.cn) & 新浪宏观/7×24（按雪球高关注会议白名单筛选）",
         },
         "huijin_basis": "2025年报中央汇金（含汇金资管）前十大持有人口径",
         "style_groups": STYLE_GROUPS,
         "intraday_core": intraday_core,
+        "policy": policy_payload,
         "items": items,
         "shares_history": shares_history,
     }

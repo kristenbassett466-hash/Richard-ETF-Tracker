@@ -153,6 +153,9 @@
             <p class="section-sub">以所选区间起始日 20 只核心 ETF 官方总份额为基期 100</p>
           </div>
           <div class="chart-controls">
+            <label class="chk-pill" title="在两张历史图上叠加 S/A 级中央重大会议节点">
+              <input id="toggleMeetings" type="checkbox" checked /> 会议节点
+            </label>
             <div class="seg" id="indexRange">
               <button data-days="22">近1月</button>
               <button data-days="60">近3月</button>
@@ -164,6 +167,36 @@
         <div id="indexSummary" class="chart-stat"></div>
         <div class="svg-wrap" id="chartIndex"></div>
         <div class="chart-wm">Richard Lu · 汪汪队ETF跟踪器</div>
+      </div>
+    </section>
+
+    <!-- Upgrade C: Central Policy Meetings & National Team Window Impact -->
+    <section class="policy-grid" id="policySection">
+      <div class="card policy-main">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">中央重大会议 × 国家队资金窗口复盘</h3>
+            <p class="section-sub">按雪球高互动定价权重筛选 S/A 级会议，自动量化「会前3日 / 当日 / 会后3日」官方 ETF 净流入（点击条目可高亮上方图表锚点）</p>
+          </div>
+          <div class="seg" id="policyTierFilter">
+            <button data-tier="all" class="active">全部</button>
+            <button data-tier="S">S级顶层</button>
+            <button data-tier="A">A级稳市</button>
+          </div>
+        </div>
+        <div id="policyTimeline" class="policy-list"></div>
+      </div>
+
+      <div class="card policy-side">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">政策窗口日历 & 实时会议快讯</h3>
+            <p class="section-sub">自动监测中国政府网与宏观快讯 · 严格去噪仅留高层会议定调</p>
+          </div>
+        </div>
+        <div id="upcomingWindows" class="upcoming-wrap"></div>
+        <div class="notice-heading">最新监测到的高层会议消息</div>
+        <div id="policyNotices" class="notice-list"></div>
       </div>
     </section>
 

@@ -21,6 +21,9 @@
     live5mStatus: "idle", // "idle" | "loading" | "ok" | "error"
     live5mFetchedAt: "",
     intradayMode: "cum", // "cum" (累积+脉冲) | "pulse" (单5m脉冲)
+    showMeetings: true,
+    policyTier: "all", // "all" | "S" | "A"
+    selectedMeetingId: null,
     deltaUnit: "flow", // "flow" (亿元) | "shares" (亿份)
     deltaDays: 250,
     indexDays: 250,
@@ -229,6 +232,7 @@
     renderStyleBreakdown(core);
     renderDeltaChart();
     renderIndexChart();
+    renderPolicySection();
     renderIntradayChart(core);
     renderTailRadar(core);
     renderTable(merged, core);
@@ -436,6 +440,125 @@
     $("tooltip").classList.add("hidden");
   }
 
+  // ---------- Policy Meeting Chart Anchors Helper ----------
+  function buildMeetingOverlay(data, xAtIdx, mt, ph, ml, W, mr) {
+    if (!state.showMeetings) return { svg: "", map: {} };
+    const milestones = (state.snapshot && state.snapshot.policy && state.snapshot.policy.milestones) || [];
+    if (!milestones.length || data.length < 2) return { svg: "", map: {} };
+
+    const minD = data[0].date;
+    const maxD = data[data.length - 1].date;
+    const dateToIdx = new Map(data.map((d, i) => [d.date, i]));
+    const visible = [];
+    const map = {};
+
+    for (const m of milestones) {
+      const ad = m.anchor_date || m.date;
+      if (ad < minD || ad > maxD) continue;
+      let idx = dateToIdx.get(ad);
+      if (idx == null) {
+        idx = data.findIndex((d) => d.date >= ad);
+        if (idx < 0) continue;
+      }
+      visible.push({ ...m, _idx: idx, _x: xAtIdx(idx) });
+      map[m.id] = m;
+    }
+
+    visible.sort((a, b) => a._x - b._x);
+    let svg = "";
+    const rowRight = [-999, -999];
+    const rowY = [11, 24];
+
+    for (const m of visible) {
+      const isSel = state.selectedMeetingId === m.id;
+      const col = m.tier === "S" ? "#dc2626" : "#005eb8";
+      const x = m._x;
+      const estW = m.short.length * 9.5 + 8;
+
+      // 默认居中；左右边缘自动对齐，避免裁切或撞右侧边界
+      let anchor = "middle";
+      let leftEdge = x - estW / 2;
+      let rightEdge = x + estW / 2;
+      if (leftEdge < ml) {
+        anchor = "start";
+        leftEdge = x;
+        rightEdge = x + estW;
+      } else if (rightEdge > W - mr) {
+        anchor = "end";
+        rightEdge = x;
+        leftEdge = x - estW;
+      }
+
+      // 两行真实宽度碰撞检测；若行0被占，尝试行1；若仍冲突，尝试右对齐移至行0/行1
+      let chosenRow = 0;
+      if (leftEdge >= rowRight[0] + 6) {
+        chosenRow = 0;
+      } else if (leftEdge >= rowRight[1] + 6) {
+        chosenRow = 1;
+      } else {
+        // 如果行0空间略挤且不是最左边缘，把前一个或当前微调避让；优先放较空的那一行
+        chosenRow = rowRight[0] <= rowRight[1] ? 0 : 1;
+        if (leftEdge < rowRight[chosenRow] + 4 && anchor === "middle" && x - estW >= rowRight[chosenRow] + 4) {
+          anchor = "end";
+          rightEdge = x;
+          leftEdge = x - estW;
+        }
+      }
+      // 极端密集处（如距上一同行标签仍撞车），如果当前未被选中则仅保留锚点圆点+竖线（悬停依然有完整复盘卡片）
+      const collides = leftEdge < rowRight[chosenRow] + 3;
+      const showLabel = !collides || isSel;
+      if (showLabel) {
+        rowRight[chosenRow] = Math.max(rowRight[chosenRow], rightEdge);
+      }
+
+      const lblY = rowY[chosenRow];
+      const lineW = isSel ? "2.0" : "1.0";
+      const lineOp = isSel ? "0.95" : "0.40";
+      const r = isSel ? "4.0" : "2.8";
+
+      svg += `<line x1="${x.toFixed(1)}" y1="${(mt - 4).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(mt + ph).toFixed(1)}" stroke="${col}" stroke-width="${lineW}" stroke-dasharray="${isSel ? "" : "3,3"}" opacity="${lineOp}"/>`;
+      svg += `<circle class="meeting-hit" data-mid="${m.id}" cx="${x.toFixed(1)}" cy="${(mt - 4).toFixed(1)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="1.2" style="cursor:pointer"/>`;
+      if (showLabel) {
+        svg += `<text class="meeting-hit" data-mid="${m.id}" x="${x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="${isSel ? "800" : "700"}" fill="${col}" style="cursor:pointer">${m.short}</text>`;
+      }
+      svg += `<rect class="meeting-hit" data-mid="${m.id}" x="${(x - 12).toFixed(1)}" y="0" width="24" height="${mt}" fill="transparent" style="cursor:pointer"/>`;
+    }
+    return { svg, map };
+  }
+
+  function bindMeetingHits(wrap, map) {
+    wrap.querySelectorAll(".meeting-hit").forEach((el) => {
+      el.addEventListener("mousemove", (evt) => {
+        const m = map[el.dataset.mid];
+        if (!m) return;
+        const imp = m.impact || {};
+        const preTxt = imp.pre3_flow_yi != null ? fmtSign(imp.pre3_flow_yi, 1) + "亿" : "--";
+        const dayTxt = imp.day_flow_yi != null ? fmtSign(imp.day_flow_yi, 1) + "亿" : (m.pending_official ? "明早披露" : "--");
+        const postTxt = imp.post3_flow_yi != null ? fmtSign(imp.post3_flow_yi, 1) + "亿" : (m.pending_official ? "待观察" : "--");
+        const styleTxt = imp.top_style ? `主力宽基：<b>${imp.top_style} (${fmtSign(imp.top_style_yi, 1)}亿)</b>` : "";
+        showTooltip(
+          evt,
+          `<div class="tt-date">[${m.tier}级] ${m.date} · ${m.title}</div>` +
+            `<div style="color:#cbd5e1;margin-bottom:5px">${m.summary}</div>` +
+            `<div style="display:flex;gap:8px;flex-wrap:wrap">` +
+            `<span style="white-space:nowrap">会前3日 <b>${preTxt}</b></span>` +
+            `<span style="white-space:nowrap">当日 <b>${dayTxt}</b></span>` +
+            `<span style="white-space:nowrap">会后3日 <b>${postTxt}</b></span>` +
+            `</div>` +
+            (styleTxt ? `<div style="margin-top:3px;color:#93c5fd">${styleTxt}</div>` : "")
+        );
+      });
+      el.addEventListener("mouseleave", hideTooltip);
+      el.addEventListener("click", () => {
+        const id = el.dataset.mid;
+        state.selectedMeetingId = state.selectedMeetingId === id ? null : id;
+        renderDeltaChart();
+        renderIndexChart();
+        renderPolicySection();
+      });
+    });
+  }
+
   // ---------- Chart 1: Daily Flow / Share Delta Bar Chart ----------
   function renderDeltaChart() {
     const histAll = state.snapshot.shares_history || [];
@@ -463,7 +586,7 @@
       `<span>区间累计：<b class="${clsSign(cumSum)}">${fmtSign(cumSum, 1)} ${unitTxt}</b></span>` +
       `<span>净流入 <b class="up">${posDays}</b> 天 / 净流出 <b class="down">${negDays}</b> 天</span>`;
 
-    const W = 580, H = 236, ml = 50, mr = 14, mt = 14, mb = 28;
+    const W = 580, H = 260, ml = 50, mr = 14, mt = 36, mb = 28;
     const pw = W - ml - mr, ph = H - mt - mb;
     const maxAbs = Math.max(...vals.map((v) => Math.abs(v)), 10);
     const yMax = niceCeil(maxAbs);
@@ -496,6 +619,8 @@
       hitsSvg += `<rect class="bar-hit" data-idx="${i}" x="${(ml + i * step).toFixed(1)}" y="${mt}" width="${Math.max(step, 2).toFixed(1)}" height="${ph}" fill="transparent"/>`;
     });
 
+    const overlay = buildMeetingOverlay(data, (i) => ml + i * step + step / 2, mt, ph, ml, W, mr);
+
     // X-axis date ticks (5 labels, edge-anchored to prevent clipping)
     let xSvg = "";
     const labelCount = Math.min(5, data.length);
@@ -507,7 +632,7 @@
       xSvg += `<text x="${tx.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="#8d95a5">${data[idx].date.slice(2, 10)}</text>`;
     }
 
-    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${gridSvg}${barsSvg}${xSvg}${hitsSvg}</svg>`;
+    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${gridSvg}${barsSvg}${xSvg}${hitsSvg}${overlay.svg}</svg>`;
 
     const styleMap = Object.fromEntries((state.snapshot.style_groups || []).map((g) => [g.key, g.label]));
     wrap.querySelectorAll(".bar-hit").forEach((el) => {
@@ -530,6 +655,7 @@
       });
       el.addEventListener("mouseleave", hideTooltip);
     });
+    bindMeetingHits(wrap, overlay.map);
   }
 
   // ---------- Chart 2: Accumulation Index Line Chart ----------
@@ -556,7 +682,7 @@
       `<span>最新指数：<b style="color:#005eb8">${fmt(latest.idxVal, 2)}</b>（较基期 <b class="${clsSign(diffBase)}">${fmtSign(diffBase, 2)}</b>）</span>` +
       `<span>核心总份额：<b>${fmt(latest.total_shares_yi, 1)} 亿份</b>（区间 ${fmtSign(shareDiff, 1)} 亿份）</span>`;
 
-    const W = 580, H = 236, ml = 46, mr = 14, mt = 14, mb = 28;
+    const W = 580, H = 260, ml = 46, mr = 14, mt = 36, mb = 28;
     const pw = W - ml - mr, ph = H - mt - mb;
     const vals = series.map((s) => s.idxVal);
     const minV = Math.min(...vals, 100);
@@ -577,10 +703,11 @@
 
     const base100Y = yToPx(100);
     gridSvg += `<line x1="${ml}" y1="${base100Y.toFixed(1)}" x2="${W - mr}" y2="${base100Y.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4,4"/>`;
-    gridSvg += `<text x="${W - mr - 4}" y="${(base100Y - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">基期 100</text>`;
+    gridSvg += `<text x="${ml + 6}" y="${(base100Y + 12).toFixed(1)}" text-anchor="start" font-size="9.5" fill="#64748b">基期 100</text>`;
 
     const pts = series.map((s, i) => `${xToPx(i).toFixed(1)},${yToPx(s.idxVal).toFixed(1)}`).join(" ");
     const areaPts = `${ml},${(mt + ph).toFixed(1)} ${pts} ${(W - mr).toFixed(1)},${(mt + ph).toFixed(1)}`;
+    const overlay = buildMeetingOverlay(series, xToPx, mt, ph, ml, W, mr);
 
     let xSvg = "";
     const labelCount = Math.min(5, series.length);
@@ -610,6 +737,7 @@
         <circle id="idxDot" cx="-10" cy="-10" r="4" fill="#005eb8" stroke="#fff" stroke-width="2"/>
         ${xSvg}
         ${hitsSvg}
+        ${overlay.svg}
       </svg>`;
 
     const dot = wrap.querySelector("#idxDot");
@@ -632,6 +760,139 @@
         hideTooltip();
       });
     });
+    bindMeetingHits(wrap, overlay.map);
+  }
+
+  // ---------- Upgrade C: Policy Meetings Timeline & Live Notices ----------
+  function renderPolicySection() {
+    const pol = state.snapshot && state.snapshot.policy;
+    const sec = $("policySection");
+    if (!pol) {
+      if (sec) sec.classList.add("hidden");
+      return;
+    }
+    if (sec) sec.classList.remove("hidden");
+
+    const listEl = $("policyTimeline");
+    const milestones = [...(pol.milestones || [])]
+      .filter((m) => state.policyTier === "all" || m.tier === state.policyTier)
+      .sort((a, b) => (b.date > a.date ? 1 : -1));
+
+    listEl.innerHTML = milestones
+      .map((m) => {
+        const imp = m.impact || {};
+        const isSel = state.selectedMeetingId === m.id;
+        const preCls = clsSign(imp.pre3_flow_yi || 0);
+        const dayCls = imp.day_flow_yi != null ? clsSign(imp.day_flow_yi) : "muted";
+        const postCls = imp.post3_flow_yi != null ? clsSign(imp.post3_flow_yi) : "muted";
+
+        const preVal = imp.pre3_flow_yi != null ? `${fmtSign(imp.pre3_flow_yi, 1)}亿` : "--";
+        const dayVal = imp.day_flow_yi != null ? `${fmtSign(imp.day_flow_yi, 1)}亿` : (m.pending_official ? "明早披露" : "--");
+        const postVal = imp.post3_flow_yi != null ? `${fmtSign(imp.post3_flow_yi, 1)}亿` : (m.pending_official ? "待观察" : "--");
+        const tagsHtml = (m.tags || []).map((t) => `<span class="ptag">${t}</span>`).join("");
+        const styleHtml = imp.top_style
+          ? `<div class="pm-style num">窗口主力：<b class="${clsSign(imp.top_style_yi)}">${imp.top_style} ${fmtSign(imp.top_style_yi, 1)}亿</b></div>`
+          : "";
+
+        return `
+          <div class="policy-item ${isSel ? "selected" : ""}" data-mid="${m.id}">
+            <div>
+              <div class="policy-head">
+                <span class="tier-badge tier-${m.tier}">${m.tier}级</span>
+                <span class="policy-date num">${m.date}${m.end_date ? " ~ " + m.end_date.slice(5) : ""}</span>
+                <span class="policy-title">${m.title}</span>
+              </div>
+              <p class="policy-desc">${m.summary}</p>
+              ${tagsHtml ? `<div class="policy-tags">${tagsHtml}</div>` : ""}
+            </div>
+            <div class="policy-metrics num">
+              <div class="pm-cell">
+                <div class="pm-lbl">会前3日</div>
+                <div class="pm-val ${preCls}">${preVal}</div>
+              </div>
+              <div class="pm-cell">
+                <div class="pm-lbl">会议当日</div>
+                <div class="pm-val ${dayCls}">${dayVal}</div>
+              </div>
+              <div class="pm-cell">
+                <div class="pm-lbl">会后3日</div>
+                <div class="pm-val ${postCls}">${postVal}</div>
+              </div>
+              ${styleHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll(".policy-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.mid;
+        state.selectedMeetingId = state.selectedMeetingId === id ? null : id;
+        if (state.selectedMeetingId && !state.showMeetings) {
+          state.showMeetings = true;
+          $("toggleMeetings").checked = true;
+        }
+        renderDeltaChart();
+        renderIndexChart();
+        renderPolicySection();
+      });
+    });
+
+    // Upcoming policy windows (with daily auto-check timestamp & confirmed countdowns)
+    const upEl = $("upcomingWindows");
+    const upcoming = (pol.upcoming_windows || []).slice(0, 3);
+    const checkBar = `<div class="schedule-check-bar num">🔄 日程自动巡检：${pol.updated_at || "--"} · 每日早/午/晚自动追踪官宣精准时间</div>`;
+    upEl.innerHTML =
+      checkBar +
+      upcoming
+        .map((u) => {
+          const isConf = Boolean(u.confirmed);
+          let badgeTxt = u.window_label;
+          if (isConf && u.countdown_days != null) {
+            badgeTxt = u.countdown_days === 0
+              ? `今日召开 · ${u.exact_date}`
+              : u.countdown_days > 0
+              ? `已官宣 · 距召开 ${u.countdown_days} 天`
+              : `进行中 · ${u.exact_date}`;
+          }
+          const titleHtml = u.source_url
+            ? `<a href="${u.source_url}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">📅 ${u.title} ↗</a>`
+            : `📅 ${u.title}`;
+          return `
+            <div class="upcoming-card">
+              <div class="up-top">
+                <span class="up-title">${titleHtml}</span>
+                <span class="up-when ${isConf ? "confirmed" : ""}">${badgeTxt}</span>
+              </div>
+              <p class="up-note">${u.watch_note}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+    // Live monitored official/macro notices
+    const noticeEl = $("policyNotices");
+    const notices = pol.live_notices || [];
+    if (!notices.length) {
+      noticeEl.innerHTML =
+        '<div class="muted" style="font-size:12px;padding:8px 0;">近期暂无新增 S/A 级中央会议通稿，常规行政文件已自动过滤。</div>';
+    } else {
+      noticeEl.innerHTML = notices
+        .map(
+          (n) => `
+          <a class="notice-item" href="${n.url || "#"}" target="_blank" rel="noopener noreferrer">
+            <div class="notice-meta">
+              <span class="tier-badge tier-${n.tier}">${n.tier}级 · ${n.category}</span>
+              <span class="num">${n.time || n.date}</span>
+              <span>· ${n.source}</span>
+            </div>
+            <div class="notice-title">${n.title}</div>
+          </a>
+        `
+        )
+        .join("");
+    }
   }
 
   // ---------- Upgrade B1: Intraday 48-Slot Live Curve + 5m Pulse Bars ----------
@@ -1541,6 +1802,19 @@
       state.indexDays = Number(e.target.dataset.days);
       $("indexRange").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === e.target));
       renderIndexChart();
+    });
+
+    $("toggleMeetings").addEventListener("change", (e) => {
+      state.showMeetings = e.target.checked;
+      renderDeltaChart();
+      renderIndexChart();
+    });
+
+    $("policyTierFilter").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      state.policyTier = e.target.dataset.tier;
+      $("policyTierFilter").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === e.target));
+      renderPolicySection();
     });
 
     $("intradayModeToggle").addEventListener("click", (e) => {

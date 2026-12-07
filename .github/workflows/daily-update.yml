@@ -36,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/data/snapshot.js web/data/snapshot.json data/snapshot.json data/shares_cache.sqlite
-          git diff --cached --quiet || (git commit -m "chore: auto-update ETF snapshot ($(date -u +%Y-%m-%d))" && git push)
+          git add policy_events.json web/data/snapshot.js web/data/snapshot.json data/snapshot.json data/shares_cache.sqlite
+          git diff --cached --quiet || (git commit -m "chore: auto-update ETF snapshot & policy schedule ($(date -u +%Y-%m-%d))" && git push)
