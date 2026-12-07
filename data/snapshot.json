@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07 02:11:30",
-  "elapsed_sec": 17.14,
+  "generated_at": "2026-12-07 13:51:03",
+  "elapsed_sec": 30.57,
   "trade_date": "2026-12-07",
   "latest_official_share_date": "2026-12-04",
   "prev_official_share_date": "2026-12-03",
@@ -8,7 +8,8 @@
     "realtime": "腾讯公开行情 (qt.gtimg.cn)",
     "daily_kline": "腾讯新版日 K (proxy.finance.qq.com)",
     "intraday_5m": "新浪 5 分钟 K 线 (quotes.sina.cn)",
-    "official_shares": "上交所官网 (SSE) & 深交所官网 (SZSE) 官方日度 ETF 份额"
+    "official_shares": "上交所官网 (SSE) & 深交所官网 (SZSE) 官方日度 ETF 份额",
+    "policy_events": "中国政府网 (gov.cn) & 新浪宏观/7×24（按雪球高关注会议白名单筛选）"
   },
   "huijin_basis": "2025年报中央汇金（含汇金资管）前十大持有人口径",
   "style_groups": [
@@ -193,6 +194,365 @@
       434.31,
       472.9,
       481.66
+    ]
+  },
+  "policy": {
+    "updated_at": "2026-12-07 21:51:03",
+    "schedule_changed": false,
+    "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
+    "milestones": [
+      {
+        "id": "2025-12-politburo",
+        "date": "2025-12-08",
+        "short": "12月政治局",
+        "title": "2025年12月中共中央政治局会议",
+        "tier": "S",
+        "category": "政治局会议",
+        "summary": "分析研究2026年经济工作，定调次年宏观逆周期调节力度与稳增长基调。",
+        "tags": [
+          "定调次年经济",
+          "逆周期调节"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2025-12-08",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 71.5,
+          "day_flow_yi": -3.2,
+          "post3_flow_yi": -94.9,
+          "window_total_yi": -26.6,
+          "top_style": "科创50 / 创业板",
+          "top_style_yi": -13.5
+        }
+      },
+      {
+        "id": "2025-12-cewc",
+        "date": "2025-12-10",
+        "end_date": "2025-12-11",
+        "short": "经济工作会",
+        "title": "2025年中央经济工作会议",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "summary": "系统部署2026年财政、货币、扩内需及科技创新重点任务，明确全年宏观预期锚。",
+        "tags": [
+          "全年政策总纲",
+          "财政与货币"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2025-12-10",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 3.8,
+          "day_flow_yi": -45.3,
+          "post3_flow_yi": 76.9,
+          "window_total_yi": 35.4,
+          "top_style": "中证500",
+          "top_style_yi": 22.6
+        }
+      },
+      {
+        "id": "2026-03-lianghui",
+        "date": "2026-03-05",
+        "end_date": "2026-03-12",
+        "short": "全国两会",
+        "title": "2026年全国两会（政府工作报告 & 十五五纲要）",
+        "tier": "S",
+        "category": "全国两会",
+        "summary": "发布2026年政府工作报告并审议通过“十五五”规划纲要，正式将“加快建设金融强国”与AI算力/储能等新兴产业纳入五年规划。",
+        "tags": [
+          "十五五规划",
+          "金融强国",
+          "政府工作报告"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-03-05",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": -182.8,
+          "day_flow_yi": -128.1,
+          "post3_flow_yi": -17.2,
+          "window_total_yi": -328.1,
+          "top_style": "中证500",
+          "top_style_yi": -85.3
+        }
+      },
+      {
+        "id": "2026-04-politburo",
+        "date": "2026-04-28",
+        "short": "4月政治局",
+        "title": "2026年4月中共中央政治局会议",
+        "tier": "S",
+        "category": "政治局会议",
+        "summary": "分析研究一季度经济形势与二季度政策抓手，聚焦稳就业、稳企业、稳市场、稳预期。",
+        "tags": [
+          "一季度定调",
+          "稳市场稳预期"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-04-28",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": -316.2,
+          "day_flow_yi": -136.4,
+          "post3_flow_yi": -434.6,
+          "window_total_yi": -887.2,
+          "top_style": "沪深300",
+          "top_style_yi": -406.9
+        }
+      },
+      {
+        "id": "2026-06-lujiazui",
+        "date": "2026-06-17",
+        "end_date": "2026-06-18",
+        "short": "陆家嘴论坛",
+        "title": "2026年陆家嘴论坛",
+        "tier": "A",
+        "category": "金融监管发声",
+        "summary": "金融监管部门高层集中发声，围绕全球金融合作、巴塞尔协议Ⅲ适配与深化资本市场改革释放政策信号。",
+        "tags": [
+          "金融监管",
+          "资本市场改革"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-06-17",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": -210.3,
+          "day_flow_yi": -146.8,
+          "post3_flow_yi": -407.3,
+          "window_total_yi": -764.4,
+          "top_style": "沪深300",
+          "top_style_yi": -746.7
+        }
+      },
+      {
+        "id": "2026-07-politburo",
+        "date": "2026-07-30",
+        "short": "7月政治局",
+        "title": "2026年7月中共中央政治局会议",
+        "tier": "S",
+        "category": "政治局会议",
+        "summary": "分析研究当前经济形势并部署下半年经济工作，同时定档10月召开二十届五中全会。",
+        "tags": [
+          "下半年定调",
+          "定档五中全会"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-07-30",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 434.6,
+          "day_flow_yi": 123.3,
+          "post3_flow_yi": 5.8,
+          "window_total_yi": 563.7,
+          "top_style": "中证1000",
+          "top_style_yi": 210.6
+        }
+      },
+      {
+        "id": "2026-10-5th-plenum",
+        "date": "2026-10-26",
+        "end_date": "2026-10-29",
+        "short": "五中全会",
+        "title": "中国共产党第二十届五中全会",
+        "tier": "S",
+        "category": "中央全会",
+        "summary": "审议中长期战略部署与重大改革议题，强化资本市场服务科技创新与中长期资金入市导向。",
+        "tags": [
+          "顶层战略",
+          "中长期资金"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-10-26",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 931.3,
+          "day_flow_yi": 223.3,
+          "post3_flow_yi": 219.7,
+          "window_total_yi": 1374.3,
+          "top_style": "沪深300",
+          "top_style_yi": 901.7
+        }
+      },
+      {
+        "id": "2026-11-gwycwhy-stf",
+        "date": "2026-11-27",
+        "short": "国常会·平准",
+        "title": "国务院常务会议（资本市场投融资改革专题）",
+        "tier": "A",
+        "category": "国常会稳市专题",
+        "summary": "官方通稿首次明确提出“加力发挥‘国家队’稳市作用，进一步优化中央汇金公司的类‘平准基金’功能，提供充足流动性保障”。",
+        "tags": [
+          "首提国家队稳市",
+          "类平准基金",
+          "雪球热议"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-11-27",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 517.2,
+          "day_flow_yi": 405.4,
+          "post3_flow_yi": -140.4,
+          "window_total_yi": 782.2,
+          "top_style": "沪深300",
+          "top_style_yi": 255.3
+        }
+      },
+      {
+        "id": "2026-12-politburo",
+        "date": "2026-12-07",
+        "short": "12月政治局",
+        "title": "2026年12月中共中央政治局会议",
+        "tier": "S",
+        "category": "政治局会议",
+        "summary": "分析研究2027年经济工作：实施更加积极有效的财政政策与适度宽松货币政策，推动消费扩容提质、投资止跌回稳，完善资本市场稳市机制。",
+        "tags": [
+          "2027定调",
+          "适度宽松货币",
+          "完善稳市机制"
+        ],
+        "url": "https://www.gov.cn/",
+        "anchor_date": "2026-12-04",
+        "pending_official": true,
+        "impact": {
+          "pre3_flow_yi": 237.9,
+          "day_flow_yi": null,
+          "post3_flow_yi": null,
+          "window_total_yi": 237.9,
+          "top_style": "沪深300",
+          "top_style_yi": 155.6
+        }
+      }
+    ],
+    "upcoming_windows": [
+      {
+        "id": "2026-12-10-国新办发布会",
+        "title": "预告：12月10日下午3时 国新办就中国加入世贸组织25周年有关情况举行新闻发布会",
+        "short": "国新办发布会",
+        "tier": "A",
+        "category": "部委重磅发布",
+        "window_label": "2026-12-10（已官宣）",
+        "exact_date": "2026-12-10",
+        "exact_end_date": null,
+        "window_end": "2026-12-10",
+        "confirmed": true,
+        "match_keywords": [
+          "国务院新闻办公室"
+        ],
+        "watch_note": "国务院新闻办公室将于2026年12月10日（星期四）下午3时举行新闻发布会，请中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢和国家发展改革委、财政部、海关总署、市场监管总局有关负责人介绍中国加入世贸组织2",
+        "source_url": "https://finance.sina.cn/7x24/2026-12-07/detail-inkchzfi7017063.d.html",
+        "countdown_days": 3
+      },
+      {
+        "id": "2026-12-cewc",
+        "title": "2026年中央经济工作会议",
+        "short": "经济工作会",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "window_label": "2026年12月中旬（惯例12-10~12）",
+        "exact_date": null,
+        "exact_end_date": null,
+        "window_end": "2026-12-22",
+        "confirmed": false,
+        "match_keywords": [
+          "中央经济工作会议"
+        ],
+        "watch_note": "承接12月7日政治局会议定调，细化2027年财政赤字率、适度宽松货币政策与稳市机制；历史规律显示会前与会中常现宽基ETF维稳信号。",
+        "source_url": null,
+        "countdown_days": null
+      },
+      {
+        "id": "2027-03-lianghui",
+        "title": "2027年全国两会（十四届全国人大五次会议）",
+        "short": "全国两会",
+        "tier": "S",
+        "category": "全国两会",
+        "window_label": "2027年3月上旬（惯例3月4-5日开幕）",
+        "exact_date": null,
+        "exact_end_date": null,
+        "window_end": "2027-03-15",
+        "confirmed": false,
+        "match_keywords": [
+          "全国两会",
+          "十四届全国人大五次会议",
+          "全国政协十四届五次会议"
+        ],
+        "watch_note": "公布2027年GDP增速目标、赤字率与超长期特别国债规模，全年风险偏好与产业主线核心锚。",
+        "source_url": null,
+        "countdown_days": null
+      },
+      {
+        "id": "2027-04-politburo",
+        "title": "2027年4月中共中央政治局会议",
+        "short": "4月政治局",
+        "tier": "S",
+        "category": "政治局会议",
+        "window_label": "2027年4月下旬",
+        "exact_date": null,
+        "exact_end_date": null,
+        "window_end": "2027-05-05",
+        "confirmed": false,
+        "match_keywords": [
+          "中共中央政治局会议",
+          "政治局会议"
+        ],
+        "watch_note": "一季度经济形势定调与二季度宏观政策校准窗口。",
+        "source_url": null,
+        "countdown_days": null
+      }
+    ],
+    "live_notices": [
+      {
+        "date": "2026-12-07",
+        "time": "12-07 21:39",
+        "title": "五中全会精神在基层 | 四师可克达拉市肉牛养殖规模稳居兵团前列",
+        "summary": "贯彻落实党的二十届五中全会关于“推动经济持续向新向优向好发展”，确保完成今年经济社会发展主要目标任务，实现“十五五”良好开局”的部署要求...",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-07/doc-inkcimun3328261.shtml"
+      },
+      {
+        "date": "2026-12-07",
+        "time": "12-07 21:24",
+        "title": "我县多形式、多角度开展党的二十届五中全会精神培训活动",
+        "summary": "（来源：安泽县融媒体中心）为深入学习贯彻党的二十届五中全会精神，连日来，我县精准谋划、分层施策，全面启动党的二十届五中全会精神专题培训工作，通过多形式、分层次...",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/wm/2026-12-07/doc-inkcimvc7024232.shtml"
+      },
+      {
+        "date": "2026-12-07",
+        "time": "12-07 21:36",
+        "title": "【中经社信号】完善资本市场稳市机制，释放强信心增合力信号",
+        "summary": "转自：新华财经中共中央政治局12月7日召开会议，分析研究2027年经济工作；听取中央纪委国家监委工作汇报，研究部署2027年党风廉政建设和反腐败工作。",
+        "tier": "A",
+        "category": "资本市场稳市",
+        "source": "中国金融信息网",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-07/doc-inkcimuf3411958.shtml"
+      },
+      {
+        "date": "2025-04-09",
+        "time": "04-09 07:12",
+        "title": "越是应对不确定性，越是要做好自己的事",
+        "summary": "来源：北京商报 美国“对等关税”引发全球金融市场暴跌，A股“国家队”迅速出手干预。一组救市“组合拳”下来，4月8日市场反弹，沪指收涨，逾百股涨停。 不打没有准备的仗。",
+        "tier": "A",
+        "category": "资本市场稳市",
+        "source": "媒体滚动",
+        "url": "https://finance.sina.com.cn/china/hgjj/2025-04-09/doc-inespine4290432.shtml"
+      },
+      {
+        "date": "2025-04-08",
+        "time": "04-08 06:13",
+        "title": "业内预计：一季度信贷、社融数据整体表现较为乐观",
+        "summary": "本报记者韩昱 今年的《政府工作报告》提出，实施适度宽松的货币政策。发挥好货币政策工具的总量和结构双重功能，适时降准降息，保持流动性充裕，使社会融资规模...",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "证券日报",
+        "url": "https://finance.sina.com.cn/jjxw/2025-04-08/doc-ineskyez7238969.shtml"
+      }
     ]
   },
   "items": [
@@ -599,7 +959,7 @@
           "pct": -0.42
         }
       ],
-      "ts": "2026-12-07 15:11:12",
+      "ts": "2026-12-07 16:14:39",
       "date": "2026-12-07"
     },
     {
@@ -1005,7 +1365,7 @@
           "pct": -0.63
         }
       ],
-      "ts": "2026-12-07 15:11:12",
+      "ts": "2026-12-07 16:14:43",
       "date": "2026-12-07"
     },
     {
@@ -1411,7 +1771,7 @@
           "pct": -0.24
         }
       ],
-      "ts": "2026-12-07 15:11:11",
+      "ts": "2026-12-07 16:14:50",
       "date": "2026-12-07"
     },
     {
@@ -1817,7 +2177,7 @@
           "pct": -0.49
         }
       ],
-      "ts": "2026-12-07 15:10:57",
+      "ts": "2026-12-07 16:14:57",
       "date": "2026-12-07"
     },
     {
@@ -2223,7 +2583,7 @@
           "pct": -0.4
         }
       ],
-      "ts": "2026-12-07 15:10:33",
+      "ts": "2026-12-07 16:14:45",
       "date": "2026-12-07"
     },
     {
@@ -2629,7 +2989,7 @@
           "pct": -1.46
         }
       ],
-      "ts": "2026-12-07 15:11:08",
+      "ts": "2026-12-07 16:14:53",
       "date": "2026-12-07"
     },
     {
@@ -3035,7 +3395,7 @@
           "pct": -2.72
         }
       ],
-      "ts": "2026-12-07 15:11:10",
+      "ts": "2026-12-07 16:14:51",
       "date": "2026-12-07"
     },
     {
@@ -3441,7 +3801,7 @@
           "pct": -2.11
         }
       ],
-      "ts": "2026-12-07 15:11:00",
+      "ts": "2026-12-07 16:14:15",
       "date": "2026-12-07"
     },
     {
@@ -3847,7 +4207,7 @@
           "pct": -0.96
         }
       ],
-      "ts": "2026-12-07 15:11:10",
+      "ts": "2026-12-07 16:15:00",
       "date": "2026-12-07"
     },
     {
@@ -4253,7 +4613,7 @@
           "pct": -1.58
         }
       ],
-      "ts": "2026-12-07 15:10:36",
+      "ts": "2026-12-07 16:14:45",
       "date": "2026-12-07"
     },
     {
@@ -4659,7 +5019,7 @@
           "pct": -1.62
         }
       ],
-      "ts": "2026-12-07 15:11:11",
+      "ts": "2026-12-07 16:14:41",
       "date": "2026-12-07"
     },
     {
@@ -5065,7 +5425,7 @@
           "pct": -0.08
         }
       ],
-      "ts": "2026-12-07 15:11:05",
+      "ts": "2026-12-07 16:14:48",
       "date": "2026-12-07"
     },
     {
@@ -5471,7 +5831,7 @@
           "pct": -1.38
         }
       ],
-      "ts": "2026-12-07 15:10:21",
+      "ts": "2026-12-07 16:14:21",
       "date": "2026-12-07"
     },
     {
@@ -5877,7 +6237,7 @@
           "pct": -0.43
         }
       ],
-      "ts": "2026-12-07 15:11:00",
+      "ts": "2026-12-07 16:15:00",
       "date": "2026-12-07"
     },
     {
@@ -6283,7 +6643,7 @@
           "pct": -0.99
         }
       ],
-      "ts": "2026-12-07 15:11:12",
+      "ts": "2026-12-07 16:14:15",
       "date": "2026-12-07"
     },
     {
@@ -6689,7 +7049,7 @@
           "pct": -0.8
         }
       ],
-      "ts": "2026-12-07 15:11:13",
+      "ts": "2026-12-07 16:14:43",
       "date": "2026-12-07"
     },
     {
@@ -7095,7 +7455,7 @@
           "pct": -0.63
         }
       ],
-      "ts": "2026-12-07 15:11:04",
+      "ts": "2026-12-07 16:14:51",
       "date": "2026-12-07"
     },
     {
@@ -7501,7 +7861,7 @@
           "pct": -2.36
         }
       ],
-      "ts": "2026-12-07 15:11:12",
+      "ts": "2026-12-07 16:14:30",
       "date": "2026-12-07"
     },
     {
@@ -7907,7 +8267,7 @@
           "pct": -2.58
         }
       ],
-      "ts": "2026-12-07 15:11:13",
+      "ts": "2026-12-07 16:14:43",
       "date": "2026-12-07"
     },
     {
@@ -8313,7 +8673,7 @@
           "pct": -0.96
         }
       ],
-      "ts": "2026-12-07 15:10:48",
+      "ts": "2026-12-07 16:14:48",
       "date": "2026-12-07"
     },
     {
@@ -8719,7 +9079,7 @@
           "pct": -2.84
         }
       ],
-      "ts": "2026-12-07 15:11:13",
+      "ts": "2026-12-07 16:14:47",
       "date": "2026-12-07"
     },
     {
@@ -9125,7 +9485,7 @@
           "pct": -0.49
         }
       ],
-      "ts": "2026-12-07 15:10:42",
+      "ts": "2026-12-07 16:14:42",
       "date": "2026-12-07"
     },
     {
@@ -9531,7 +9891,7 @@
           "pct": -0.19
         }
       ],
-      "ts": "2026-12-07 15:11:05",
+      "ts": "2026-12-07 16:14:35",
       "date": "2026-12-07"
     },
     {
@@ -9937,7 +10297,7 @@
           "pct": -0.67
         }
       ],
-      "ts": "2026-12-07 15:10:45",
+      "ts": "2026-12-07 16:14:45",
       "date": "2026-12-07"
     }
   ],
@@ -13400,354 +13760,5 @@
         "broad_other": 4.33
       }
     }
-  ],
-  "policy": {
-    "updated_at": "2026-12-07 15:52:04",
-    "schedule_changed": true,
-    "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
-    "milestones": [
-      {
-        "id": "2025-12-politburo",
-        "date": "2025-12-08",
-        "short": "12月政治局",
-        "title": "2025年12月中共中央政治局会议",
-        "tier": "S",
-        "category": "政治局会议",
-        "summary": "分析研究2026年经济工作，定调次年宏观逆周期调节力度与稳增长基调。",
-        "tags": [
-          "定调次年经济",
-          "逆周期调节"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2025-12-08",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": 71.5,
-          "day_flow_yi": -3.2,
-          "post3_flow_yi": -94.9,
-          "window_total_yi": -26.6,
-          "top_style": "科创50 / 创业板",
-          "top_style_yi": -13.5
-        }
-      },
-      {
-        "id": "2025-12-cewc",
-        "date": "2025-12-10",
-        "end_date": "2025-12-11",
-        "short": "经济工作会",
-        "title": "2025年中央经济工作会议",
-        "tier": "S",
-        "category": "中央经济工作会议",
-        "summary": "系统部署2026年财政、货币、扩内需及科技创新重点任务，明确全年宏观预期锚。",
-        "tags": [
-          "全年政策总纲",
-          "财政与货币"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2025-12-10",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": 3.8,
-          "day_flow_yi": -45.3,
-          "post3_flow_yi": 76.9,
-          "window_total_yi": 35.4,
-          "top_style": "中证500",
-          "top_style_yi": 22.6
-        }
-      },
-      {
-        "id": "2026-03-lianghui",
-        "date": "2026-03-05",
-        "end_date": "2026-03-12",
-        "short": "全国两会",
-        "title": "2026年全国两会（政府工作报告 & 十五五纲要）",
-        "tier": "S",
-        "category": "全国两会",
-        "summary": "发布2026年政府工作报告并审议通过“十五五”规划纲要，正式将“加快建设金融强国”与AI算力/储能等新兴产业纳入五年规划。",
-        "tags": [
-          "十五五规划",
-          "金融强国",
-          "政府工作报告"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-03-05",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": -182.8,
-          "day_flow_yi": -128.1,
-          "post3_flow_yi": -17.2,
-          "window_total_yi": -328.1,
-          "top_style": "中证500",
-          "top_style_yi": -85.3
-        }
-      },
-      {
-        "id": "2026-04-politburo",
-        "date": "2026-04-28",
-        "short": "4月政治局",
-        "title": "2026年4月中共中央政治局会议",
-        "tier": "S",
-        "category": "政治局会议",
-        "summary": "分析研究一季度经济形势与二季度政策抓手，聚焦稳就业、稳企业、稳市场、稳预期。",
-        "tags": [
-          "一季度定调",
-          "稳市场稳预期"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-04-28",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": -316.2,
-          "day_flow_yi": -136.4,
-          "post3_flow_yi": -434.6,
-          "window_total_yi": -887.2,
-          "top_style": "沪深300",
-          "top_style_yi": -406.9
-        }
-      },
-      {
-        "id": "2026-06-lujiazui",
-        "date": "2026-06-17",
-        "end_date": "2026-06-18",
-        "short": "陆家嘴论坛",
-        "title": "2026年陆家嘴论坛",
-        "tier": "A",
-        "category": "金融监管发声",
-        "summary": "金融监管部门高层集中发声，围绕全球金融合作、巴塞尔协议Ⅲ适配与深化资本市场改革释放政策信号。",
-        "tags": [
-          "金融监管",
-          "资本市场改革"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-06-17",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": -210.3,
-          "day_flow_yi": -146.8,
-          "post3_flow_yi": -407.3,
-          "window_total_yi": -764.4,
-          "top_style": "沪深300",
-          "top_style_yi": -746.7
-        }
-      },
-      {
-        "id": "2026-07-politburo",
-        "date": "2026-07-30",
-        "short": "7月政治局",
-        "title": "2026年7月中共中央政治局会议",
-        "tier": "S",
-        "category": "政治局会议",
-        "summary": "分析研究当前经济形势并部署下半年经济工作，同时定档10月召开二十届五中全会。",
-        "tags": [
-          "下半年定调",
-          "定档五中全会"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-07-30",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": 434.6,
-          "day_flow_yi": 123.3,
-          "post3_flow_yi": 5.8,
-          "window_total_yi": 563.7,
-          "top_style": "中证1000",
-          "top_style_yi": 210.6
-        }
-      },
-      {
-        "id": "2026-10-5th-plenum",
-        "date": "2026-10-26",
-        "end_date": "2026-10-29",
-        "short": "五中全会",
-        "title": "中国共产党第二十届五中全会",
-        "tier": "S",
-        "category": "中央全会",
-        "summary": "审议中长期战略部署与重大改革议题，强化资本市场服务科技创新与中长期资金入市导向。",
-        "tags": [
-          "顶层战略",
-          "中长期资金"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-10-26",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": 931.3,
-          "day_flow_yi": 223.3,
-          "post3_flow_yi": 219.7,
-          "window_total_yi": 1374.3,
-          "top_style": "沪深300",
-          "top_style_yi": 901.7
-        }
-      },
-      {
-        "id": "2026-11-gwycwhy-stf",
-        "date": "2026-11-27",
-        "short": "国常会·平准",
-        "title": "国务院常务会议（资本市场投融资改革专题）",
-        "tier": "A",
-        "category": "国常会稳市专题",
-        "summary": "官方通稿首次明确提出“加力发挥‘国家队’稳市作用，进一步优化中央汇金公司的类‘平准基金’功能，提供充足流动性保障”。",
-        "tags": [
-          "首提国家队稳市",
-          "类平准基金",
-          "雪球热议"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-11-27",
-        "pending_official": false,
-        "impact": {
-          "pre3_flow_yi": 517.2,
-          "day_flow_yi": 405.4,
-          "post3_flow_yi": -140.4,
-          "window_total_yi": 782.2,
-          "top_style": "沪深300",
-          "top_style_yi": 255.3
-        }
-      },
-      {
-        "id": "2026-12-politburo",
-        "date": "2026-12-07",
-        "short": "12月政治局",
-        "title": "2026年12月中共中央政治局会议",
-        "tier": "S",
-        "category": "政治局会议",
-        "summary": "分析研究2027年经济工作：实施更加积极有效的财政政策与适度宽松货币政策，推动消费扩容提质、投资止跌回稳，完善资本市场稳市机制。",
-        "tags": [
-          "2027定调",
-          "适度宽松货币",
-          "完善稳市机制"
-        ],
-        "url": "https://www.gov.cn/",
-        "anchor_date": "2026-12-04",
-        "pending_official": true,
-        "impact": {
-          "pre3_flow_yi": 237.9,
-          "day_flow_yi": null,
-          "post3_flow_yi": null,
-          "window_total_yi": 237.9,
-          "top_style": "沪深300",
-          "top_style_yi": 155.6
-        }
-      }
-    ],
-    "upcoming_windows": [
-      {
-        "id": "2026-12-10-国新办发布会",
-        "title": "预告：12月10日下午3时 国新办就中国加入世贸组织25周年有关情况举行新闻发布会",
-        "short": "国新办发布会",
-        "tier": "A",
-        "category": "部委重磅发布",
-        "window_label": "2026-12-10（已官宣）",
-        "exact_date": "2026-12-10",
-        "exact_end_date": null,
-        "window_end": "2026-12-10",
-        "confirmed": true,
-        "match_keywords": [
-          "国务院新闻办公室"
-        ],
-        "watch_note": "国务院新闻办公室将于2026年12月10日（星期四）下午3时举行新闻发布会，请中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢和国家发展改革委、财政部、海关总署、市场监管总局有关负责人介绍中国加入世贸组织2",
-        "source_url": "https://finance.sina.cn/7x24/2026-12-07/detail-inkchzfi7017063.d.html",
-        "countdown_days": 3
-      },
-      {
-        "id": "2026-12-cewc",
-        "title": "2026年中央经济工作会议",
-        "short": "经济工作会",
-        "tier": "S",
-        "category": "中央经济工作会议",
-        "window_label": "2026年12月中旬（惯例12-10~12）",
-        "exact_date": null,
-        "exact_end_date": null,
-        "window_end": "2026-12-22",
-        "confirmed": false,
-        "match_keywords": [
-          "中央经济工作会议"
-        ],
-        "watch_note": "承接12月7日政治局会议定调，细化2027年财政赤字率、适度宽松货币政策与稳市机制；历史规律显示会前与会中常现宽基ETF维稳信号。",
-        "source_url": null,
-        "countdown_days": null
-      },
-      {
-        "id": "2027-03-lianghui",
-        "title": "2027年全国两会（十四届全国人大五次会议）",
-        "short": "全国两会",
-        "tier": "S",
-        "category": "全国两会",
-        "window_label": "2027年3月上旬（惯例3月4-5日开幕）",
-        "exact_date": null,
-        "exact_end_date": null,
-        "window_end": "2027-03-15",
-        "confirmed": false,
-        "match_keywords": [
-          "全国两会",
-          "十四届全国人大五次会议",
-          "全国政协十四届五次会议"
-        ],
-        "watch_note": "公布2027年GDP增速目标、赤字率与超长期特别国债规模，全年风险偏好与产业主线核心锚。",
-        "source_url": null,
-        "countdown_days": null
-      },
-      {
-        "id": "2027-04-politburo",
-        "title": "2027年4月中共中央政治局会议",
-        "short": "4月政治局",
-        "tier": "S",
-        "category": "政治局会议",
-        "window_label": "2027年4月下旬",
-        "exact_date": null,
-        "exact_end_date": null,
-        "window_end": "2027-05-05",
-        "confirmed": false,
-        "match_keywords": [
-          "中共中央政治局会议",
-          "政治局会议"
-        ],
-        "watch_note": "一季度经济形势定调与二季度宏观政策校准窗口。",
-        "source_url": null,
-        "countdown_days": null
-      }
-    ],
-    "live_notices": [
-      {
-        "date": "2026-12-07",
-        "time": "12-07 15:08",
-        "title": "消费扩容提质、投资止跌回稳，政治局会议部署扩内需",
-        "summary": "记者 辛圆 据新华社周一发布消息，中共中央政治局12月7日召开会议，分析研究2027年经济工作。 针对明年的扩大内需工作，会议提到，要培育和激发内需潜力...",
-        "tier": "S",
-        "category": "政治局会议",
-        "source": "界面",
-        "url": "https://finance.sina.com.cn/jjxw/2026-12-07/doc-inkchuwu3461344.shtml"
-      },
-      {
-        "date": "2026-12-07",
-        "time": "12-07 15:39",
-        "title": "预告：12月10日下午3时 国新办就中国加入世贸组织25周年有关情况举行新闻发布会",
-        "summary": "国务院新闻办公室将于2026年12月10日（星期四）下午3时举行新闻发布会，请中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢和国家发展改革委、财政部、海关总署、市场监管总局有关负责人介绍中国加入世贸组织25周年有关情况，并答记者问。",
-        "tier": "A",
-        "category": "国新办重磅发布",
-        "source": "新浪7×24电报",
-        "url": "https://finance.sina.cn/7x24/2026-12-07/detail-inkchzfi7017063.d.html"
-      },
-      {
-        "date": "2025-04-09",
-        "time": "04-09 07:12",
-        "title": "越是应对不确定性，越是要做好自己的事",
-        "summary": "来源：北京商报 美国“对等关税”引发全球金融市场暴跌，A股“国家队”迅速出手干预。一组救市“组合拳”下来，4月8日市场反弹，沪指收涨，逾百股涨停。 不打没有准备的仗。",
-        "tier": "A",
-        "category": "资本市场稳市",
-        "source": "媒体滚动",
-        "url": "https://finance.sina.com.cn/china/hgjj/2025-04-09/doc-inespine4290432.shtml"
-      },
-      {
-        "date": "2025-04-08",
-        "time": "04-08 06:13",
-        "title": "业内预计：一季度信贷、社融数据整体表现较为乐观",
-        "summary": "本报记者韩昱 今年的《政府工作报告》提出，实施适度宽松的货币政策。发挥好货币政策工具的总量和结构双重功能，适时降准降息，保持流动性充裕，使社会融资规模...",
-        "tier": "S",
-        "category": "高层重大会议",
-        "source": "证券日报",
-        "url": "https://finance.sina.com.cn/jjxw/2025-04-08/doc-ineskyez7238969.shtml"
-      }
-    ]
-  }
+  ]
 }
