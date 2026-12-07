@@ -8,10 +8,11 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-echo [2/3] 正在提交静态快照到 Git 仓库...
-git add web/data/snapshot.js web/data/snapshot.json data/snapshot.json
+echo [2/3] 正在与远端同步并提交静态快照到 Git 仓库...
+git add web/data/snapshot.js web/data/snapshot.json data/snapshot.json data/shares_cache.sqlite
 git commit -m "chore: update ETF snapshot" 2>nul
-echo [3/3] 正在推送到远端仓库（推送后 30 秒公网看板自动生效）...
-git push
+git pull --rebase origin main
+echo [3/3] 正在推送到远端仓库（推送后约 1 分钟公网看板自动生效）...
+git push origin main
 echo [完成] 已触发公网站点更新！
 pause

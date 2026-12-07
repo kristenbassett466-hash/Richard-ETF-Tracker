@@ -409,14 +409,13 @@ def sync_official_shares(conn: sqlite3.Connection, trading_dates: list[str], pro
 
     if szse_missing:
         szse_missing.sort()
-        # 拆分为若干不超过 150 自然日的区间
+        # 拆分为若干不超过 150 自然日的区间；单日/短区间向前多扩 5 天以避开深交所单日接口偶发空包
         chunks: list[tuple[str, str]] = []
-        s_dt = dt.date.fromisoformat(szse_missing[0])
+        s_dt = dt.date.fromisoformat(szse_missing[0]) - dt.timedelta(days=5)
         e_limit = dt.date.fromisoformat(szse_missing[-1])
         cur_start = s_dt
         while cur_start <= e_limit:
             cur_end = min(cur_start + dt.timedelta(days=145), e_limit)
-            # 只请求包含缺失日的区间
             if any(cur_start.isoformat() <= d <= cur_end.isoformat() for d in szse_missing):
                 chunks.append((cur_start.isoformat(), cur_end.isoformat()))
             cur_start = cur_end + dt.timedelta(days=1)
