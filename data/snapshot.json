@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09 09:08:15",
-  "elapsed_sec": 32.97,
+  "generated_at": "2026-12-09 14:15:18",
+  "elapsed_sec": 38.37,
   "trade_date": "2026-12-09",
   "latest_official_share_date": "2026-12-08",
   "prev_official_share_date": "2026-12-07",
@@ -197,7 +197,7 @@
     ]
   },
   "policy": {
-    "updated_at": "2026-12-09 17:08:15",
+    "updated_at": "2026-12-09 22:15:18",
     "schedule_changed": false,
     "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
     "milestones": [
@@ -505,13 +505,13 @@
     "live_notices": [
       {
         "date": "2026-12-09",
-        "time": "12-09 16:39",
-        "title": "王庆武在泗县宣讲党的二十届五中全会精神并督导部分乡镇重点工作",
-        "summary": "王庆武在泗县宣讲党的二十届五中全会精神并督导部分乡镇重点工作12月9日上午，市委书记王庆武前往泗县宣讲党的二十届五中全会以及省、市党代会精神...",
+        "time": "12-09 21:58",
+        "title": "坚持创新驱动，加紧培育壮大新动能",
+        "summary": "#创新是引领发展的第一动力#【坚持创新驱动，加紧培育壮大新动能】2025年中央经济工作会议提出“坚持创新驱动，加紧培育壮大新动能”。",
         "tier": "S",
-        "category": "高层重大会议",
-        "source": "宿州发布",
-        "url": "https://finance.sina.com.cn/wm/2026-12-09/doc-inkcppki2767613.shtml"
+        "category": "中央经济工作会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-09/doc-inkcpxzf0099591.shtml"
       },
       {
         "date": "2025-04-09",
