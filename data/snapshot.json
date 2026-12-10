@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10 09:16:40",
-  "elapsed_sec": 30.53,
+  "generated_at": "2026-12-10 14:22:02",
+  "elapsed_sec": 34.77,
   "trade_date": "2026-12-10",
   "latest_official_share_date": "2026-12-09",
   "prev_official_share_date": "2026-12-08",
@@ -197,8 +197,8 @@
     ]
   },
   "policy": {
-    "updated_at": "2026-12-10 17:16:40",
-    "schedule_changed": false,
+    "updated_at": "2026-12-10 22:22:02",
+    "schedule_changed": true,
     "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
     "milestones": [
       {
@@ -423,6 +423,31 @@
           "top_style": "科创50 / 创业板",
           "top_style_yi": 216.9
         }
+      },
+      {
+        "id": "2026-12-cewc",
+        "date": "2026-12-09",
+        "end_date": "2026-12-10",
+        "short": "经济工作会",
+        "title": "2026年中央经济工作会议",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "summary": "转自：长安街知事中央经济工作会议12月9日至10日在北京举行。会议提出，把实施扩大内需战略和就业优先战略摆在突出位置。我国内需潜力巨大，关键要破除卡点堵点...",
+        "tags": [
+          "自动归档",
+          "中央经济工作会议"
+        ],
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsihe6343562.shtml",
+        "anchor_date": "2026-12-09",
+        "pending_official": false,
+        "impact": {
+          "pre3_flow_yi": 390.6,
+          "day_flow_yi": 55.5,
+          "post3_flow_yi": null,
+          "window_total_yi": 446.1,
+          "top_style": "科创50 / 创业板",
+          "top_style_yi": 216.9
+        }
       }
     ],
     "upcoming_windows": [
@@ -443,24 +468,6 @@
         "watch_note": "国务院新闻办公室将于2026年12月10日（星期四）下午3时举行新闻发布会，请中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢和国家发展改革委、财政部、海关总署、市场监管总局有关负责人介绍中国加入世贸组织2",
         "source_url": "https://finance.sina.cn/7x24/2026-12-07/detail-inkchzfi7017063.d.html",
         "countdown_days": 0
-      },
-      {
-        "id": "2026-12-cewc",
-        "title": "2026年中央经济工作会议",
-        "short": "经济工作会",
-        "tier": "S",
-        "category": "中央经济工作会议",
-        "window_label": "2026年12月中旬（惯例12-10~12）",
-        "exact_date": null,
-        "exact_end_date": null,
-        "window_end": "2026-12-22",
-        "confirmed": false,
-        "match_keywords": [
-          "中央经济工作会议"
-        ],
-        "watch_note": "承接12月7日政治局会议定调，细化2027年财政赤字率、适度宽松货币政策与稳市机制；历史规律显示会前与会中常现宽基ETF维稳信号。",
-        "source_url": null,
-        "countdown_days": null
       },
       {
         "id": "2027-03-lianghui",
@@ -500,28 +507,126 @@
         "watch_note": "一季度经济形势定调与二季度宏观政策校准窗口。",
         "source_url": null,
         "countdown_days": null
+      },
+      {
+        "id": "2027-06-lujiazui",
+        "title": "2027年陆家嘴论坛",
+        "short": "陆家嘴论坛",
+        "tier": "A",
+        "category": "金融监管发声",
+        "window_label": "2027年6月中旬",
+        "exact_date": null,
+        "exact_end_date": null,
+        "window_end": "2027-06-25",
+        "confirmed": false,
+        "match_keywords": [
+          "陆家嘴论坛"
+        ],
+        "watch_note": "央行、证监会、金融监管总局高层集中发布资本市场与金融开放重磅政策的高频窗口。",
+        "source_url": null,
+        "countdown_days": null
       }
     ],
     "live_notices": [
       {
         "date": "2026-12-10",
-        "time": "12-10 16:44",
-        "title": "范德繁到陆丰市调研时强调 树牢产业发展首位意识 全面激活发展内生动能",
-        "summary": "范德繁到陆丰市调研时强调树牢产业发展首位意识全面激活发展内生动能12月9日，市委副书记、市长范德繁到陆丰市调研时强调，要深入学习贯彻党的二十届五中全会精神...",
+        "time": "12-10 22:16",
+        "title": "中央定调：“以旧换新”明年继续！",
+        "summary": "转自：长安街知事中央经济工作会议12月9日至10日在北京举行。会议提出，把实施扩大内需战略和就业优先战略摆在突出位置。我国内需潜力巨大，关键要破除卡点堵点...",
         "tier": "S",
-        "category": "高层重大会议",
-        "source": "新浪宏观",
-        "url": "https://finance.sina.com.cn/roll/2026-12-10/doc-inkcrwsf3712807.shtml"
+        "category": "中央经济工作会议",
+        "source": "长安街知事",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsihe6343562.shtml"
       },
       {
         "date": "2026-12-10",
-        "time": "12-10 16:27",
-        "title": "对话三位经济学家：2027年经济调控怎么干？",
-        "summary": "在明年政策取向上，中央政治局会议指出，明年经济工作要坚持稳中求进、以进促稳，保持宏观政策基本稳定，强化宏观政策与改革举措协同配合文｜《财经》记者...",
+        "time": "12-10 22:09",
+        "title": "中央经济工作会议增强信心、改善预期",
+        "summary": "2027年中国经济怎么干？老百姓工作生活将有哪些改变？12月9日至10日举行的中央经济工作会议，总结成绩，研判发展环境，为2027年经济工作制定路线图，给出了清晰的答案。",
         "tier": "S",
-        "category": "政治局会议",
-        "source": "《财经》杂志",
-        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcrwsk6386141.shtml"
+        "category": "中央经济工作会议",
+        "source": "中国新闻网",
+        "url": "https://finance.sina.com.cn/roll/2026-12-10/doc-inkcsihe6337654.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 22:03",
+        "title": "【新华解读】明年经济工作怎么干？这场会议作出重要部署",
+        "summary": "新华财经北京12月10日电（记者陆宇航、余蕊）中央经济工作会议12月9日至10日在北京举行。对于明年的经济工作，会议进行了哪些部署？释放了哪些重要信号？",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "source": "中国金融信息网",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-10/doc-inkcsihe6341603.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 22:00",
+        "title": "以高质量发展促进居民增收",
+        "summary": "事关居民增收，这次信号不一样。 中央经济工作会议12月9日至10日在北京举行。会议认为，做好明年经济工作，要把握好6个重大问题。",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/roll/2026-12-10/doc-inkcsihi5358583.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:58",
+        "title": "【新闻联播】坚定信心、攻坚克难 推动经济持续向新向优向好发展",
+        "summary": "转自：商务微新闻中央经济工作会议系统总结了2026年经济工作，分析当前经济形势，部署2027年经济工作。与会同志们表示，习近平总书记的重要讲话为做好明年经济工作指明了方...",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "source": "商务部网站",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsihe6336580.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:54",
+        "title": "晚间重大事件汇总",
+        "summary": "【时事新闻】①中央经济工作会议12月9日至10日在北京举行。-会议指出，要实施适度宽松的货币政策。综合运用降准降息等多种货币政策工具，保持流动性充裕；-会议认为...",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "source": "一财网",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-10/doc-inkcsihi5345763.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:53",
+        "title": "【学习贯彻党的二十届五中全会精神】王小明深入包保企业正利煤业调研督导安全生产工作",
+        "summary": "（来源：岚县新闻）12月10日，县委书记王小明深入安全生产包保企业正利煤业，实地督导企业安全管控、现场运行、隐患治理、源头防控等工作。",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsifz3671453.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:53",
+        "title": "【学习贯彻党的二十届五中全会精神】我县与厦门象屿集团举行工作座谈会",
+        "summary": "（来源：岚县新闻）12月10日，我县与厦门象屿集团举行工作座谈会，政企双方围绕项目用地保障、算力产业培育、绿电资源利用、储能项目建设等重点领域深入洽谈交流...",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsihe6330916.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:40",
+        "title": "县市场监管局开展学习贯彻党的二十届五中全会精神宣讲",
+        "summary": "（来源：山阴新闻）审核：闫文靖责编：温克军编辑：边志连",
+        "tier": "S",
+        "category": "高层重大会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsifz3672762.shtml"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "12-10 21:40",
+        "title": "中央经济工作会议七大看点",
+        "summary": "转自：长安街知事备受瞩目的中央经济工作会议12月9日至10日在北京举行，总结2026年经济工作，分析当前经济形势，部署2027年经济工作。此次会议有哪些看点？",
+        "tier": "S",
+        "category": "中央经济工作会议",
+        "source": "长安街知事",
+        "url": "https://finance.sina.com.cn/wm/2026-12-10/doc-inkcsihi5337574.shtml"
       },
       {
         "date": "2025-04-09",
