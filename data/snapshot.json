@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21 08:27:27",
-  "elapsed_sec": 34.51,
+  "generated_at": "2026-12-21 13:30:30",
+  "elapsed_sec": 32.87,
   "trade_date": "2026-12-21",
   "latest_official_share_date": "2026-12-18",
   "prev_official_share_date": "2026-12-17",
@@ -197,7 +197,7 @@
     ]
   },
   "policy": {
-    "updated_at": "2026-12-21 16:27:27",
+    "updated_at": "2026-12-21 21:30:30",
     "schedule_changed": false,
     "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
     "milestones": [
@@ -512,13 +512,13 @@
     "live_notices": [
       {
         "date": "2026-12-21",
-        "time": "12-21 16:13",
-        "title": "五中全会精神在基层丨党建做实了就是生产力",
-        "summary": "转自：中国经济网走进位于浙江嘉兴港区的浙江信汇新材料股份有限公司生物基材料项目建设现场，机器轰鸣不绝，近300名建设者分布在各个作业点位，一派繁忙景象。",
+        "time": "12-21 21:08",
+        "title": "“收官”与“开局”",
+        "summary": "（来源：上观新闻）金山一周 中央经济工作会议为明年经济工作定向领航。对金山而言，如何把会议精神转化为实际行动？上周，区委财经工作委员会（扩大）会议召开...",
         "tier": "S",
-        "category": "高层重大会议",
-        "source": "红网",
-        "url": "https://finance.sina.com.cn/jjxw/2026-12-21/doc-inkewuys8554300.shtml"
+        "category": "中央经济工作会议",
+        "source": "新浪宏观",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-21/doc-inkexfqs1151016.shtml"
       },
       {
         "date": "2025-04-09",
