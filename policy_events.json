@@ -1,6 +1,6 @@
 {
   "methodology": "结合雪球高互动宏观讨论与官方通稿，仅保留对A股风险偏好与国家队宽基ETF资金有直接定价影响的 S 级 / A 级重大会议；每日自动巡检官宣预告与精准召开时间，召开后自动转入历史资金复盘图。",
-  "last_schedule_check": "2026-12-31 09:46:41",
+  "last_schedule_check": "2026-12-31 16:14:03",
   "upcoming_windows": [
     {
       "id": "2027-03-lianghui",
@@ -8,18 +8,18 @@
       "short": "全国两会",
       "tier": "S",
       "category": "全国两会",
-      "window_label": "2027年3月上旬（惯例3月4-5日开幕）",
-      "exact_date": null,
+      "window_label": "2027-03-05（已官宣）",
+      "exact_date": "2027-03-05",
       "exact_end_date": null,
       "window_end": "2027-03-15",
-      "confirmed": false,
+      "confirmed": true,
       "match_keywords": [
         "全国两会",
         "十四届全国人大五次会议",
         "全国政协十四届五次会议"
       ],
       "watch_note": "公布2027年GDP增速目标、赤字率与超长期特别国债规模，全年风险偏好与产业主线核心锚。",
-      "source_url": null
+      "source_url": "https://finance.sina.com.cn/roll/2026-12-31/doc-inkfzizk0919135.shtml"
     },
     {
       "id": "2027-04-politburo",
